@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hỗ trợ mua hàng | H-Menswear</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:#171717;font:15px/1.65 Arial,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;padding:18px clamp(16px,5vw,64px);border-bottom:1px solid #e9e6df}.brand{font-weight:800;letter-spacing:.16em;text-decoration:none;color:inherit}.nav{display:flex;gap:22px;flex-wrap:wrap}.nav a{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#444;text-decoration:none}.nav a:hover{color:#B89B5E}main{width:min(1000px,100%);margin:44px auto;padding:0 18px 60px}h1{font:400 clamp(30px,5vw,46px)/1.1 Georgia,serif;margin:0 0 12px}.lead{color:#6a6a6a;margin:0 0 28px}.policy{background:white;border:1px solid #e9e5dd;border-radius:12px;padding:24px;margin:14px 0;scroll-margin-top:20px}.policy h2{margin:0 0 8px;font:400 23px Georgia,serif}.policy p{margin:0;color:#595959}.policy a{color:#B89B5E;font-weight:700}.alert{background:#E8E8E8;border-left:3px solid #B89B5E;padding:14px 16px;margin:0 0 20px;color:#5e4a25;font-size:13px}.back{display:inline-block;margin-top:12px;padding:11px 16px;background:#171717;color:white;text-decoration:none;border-radius:6px;font-size:12px;font-weight:700}@media(max-width:640px){header{align-items:flex-start;flex-direction:column}.nav{gap:12px}main{margin:28px auto}.policy{padding:19px}}
+  </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+  <header><a class="brand" href="/home">H-MENSWEAR</a><nav class="nav" aria-label="Điều hướng"><a href="/products">Sản phẩm</a><a href="/collections">Bộ sưu tập</a><a href="/vouchers">Ưu đãi</a><a href="/cart">Giỏ hàng</a><a href="/contact">Liên hệ</a></nav></header>
+  <main>
+    <h1>Hỗ trợ mua hàng</h1><p class="lead">Hướng dẫn đặt hàng và các thông tin thanh toán hiện có trên website.</p>
+    <div class="alert">Chính sách đổi trả và bảo hành chi tiết đang được cửa hàng cập nhật. Hãy liên hệ trước khi gửi hàng đổi/trả để nhân viên xác nhận điều kiện áp dụng.</div>
+    <section class="policy" id="returns"><h2>Đổi trả</h2><p>Vui lòng giữ nguyên sản phẩm, nhãn và hóa đơn; liên hệ cửa hàng để kiểm tra điều kiện và phương án đổi/trả theo đơn cụ thể. <a href="/contact">Gửi yêu cầu hỗ trợ</a>.</p></section>
+    <section class="policy" id="purchase"><h2>Hướng dẫn mua hàng</h2><p>Chọn sản phẩm, màu và size còn hàng, sau đó thêm vào giỏ hoặc chọn mua ngay. Trước khi đặt đơn, nhập đủ tên người nhận, số điện thoại, khu vực và địa chỉ chi tiết. Thời gian giao dự kiến hiển thị theo khu vực tính từ kho Hà Nội.</p></section>
+    <section class="policy" id="payment"><h2>Thanh toán</h2><p>Thanh toán QR toàn bộ theo đúng số tiền sau giảm giá; hoặc chọn COD và chuyển cọc 35.000đ trước. Khoản cọc được trừ khỏi tổng đơn, phần còn lại thanh toán cho đơn vị giao hàng. Đơn chỉ được xác nhận tự động khi webhook ngân hàng ghi nhận tiền vào đúng số tiền và mã chuyển khoản.</p></section>
+    <section class="policy" id="warranty"><h2>Bảo hành và tư vấn</h2><p>Phạm vi bảo hành tùy sản phẩm và tình trạng lỗi. Liên hệ cửa hàng kèm mã đơn và hình ảnh sản phẩm để được hướng dẫn.</p></section>
+    <a class="back" href="/products">Tiếp tục mua sắm</a>
+  </main>
+</body>
+</html>

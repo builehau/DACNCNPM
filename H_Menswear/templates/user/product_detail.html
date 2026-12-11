@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.ten_sp if product else 'Chi tiết sản phẩm' }} | H-Menswear</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #B89B5E; --black: #111111; --white: #FFFFFF;
+            --smoke: #F5F7F8; 
+            --gray: #777777; --border: #EAEAEA;
+            --danger: #080808; --ash: #555555;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; color: var(--black); background: var(--smoke); overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* HEADER & ASIDE */
+        #main-header { height: 80px; display: flex; align-items: center; background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; transition: transform 0.4s ease-in-out, background 0.4s ease;}
+        #main-header.scrolled { background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+        .header-hidden { transform: translateY(-100%); }
+        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 5%; }
+        .logo a { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+        .header-nav-links { display: flex; gap: 35px; }
+        .header-nav-links a { font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; transition: var(--transition); }
+        .header-nav-links a:hover { color: var(--gold); }
+        .header-icons { display: flex; gap: 25px; font-size: 18px; align-items: center; }
+        .header-icons i { cursor: pointer; transition: var(--transition); }
+        .header-icons i:hover { color: var(--gold); }
+
+        .side-menu { position: fixed; inset: 0; z-index: 2000; visibility: hidden; }
+        .side-menu.active { visibility: visible; }
+        .side-menu-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; transition: var(--transition); }
+        .side-menu.active .side-menu-overlay { opacity: 1; }
+        .side-menu-content { position: absolute; right: -400px; top: 0; width: 100%; max-width: 380px; height: 100%; background: var(--white); padding: 40px; transition: right 0.4s ease; display: flex; flex-direction: column; }
+        .side-menu.active .side-menu-content { right: 0; }
+        .side-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; margin-bottom: 30px; border-bottom: 1px solid var(--border); }
+        .side-header h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: var(--black); }
+        .close-menu { font-size: 24px; cursor: pointer; color: var(--black); transition: 0.3s; }
+        .close-menu:hover { color: var(--gold); }
+        .aside-nav-links { flex: 1; display: flex; flex-direction: column; gap: 25px; }
+        .aside-nav-links a { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--black); transition: var(--transition); }
+        .aside-nav-links a:hover { color: var(--gold); padding-left: 5px; }
+        .side-footer { border-top: 1px solid var(--border); padding-top: 25px; margin-top: 20px;}
+        .greeting { font-size: 15px; color: var(--gray); margin-bottom: 20px; }
+        .greeting strong { color: var(--black); font-weight: 700; }
+        .btn-logout { display: flex; justify-content: center; align-items: center; width: 100%; padding: 16px; border: 1px solid var(--black); background: transparent; color: var(--black); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; transition: var(--transition); font-size: 13px; border-radius: 2px; }
+        .btn-logout:hover { background: var(--black); color: white; }
+
+        /* PRODUCT LAYOUT */
+        .product-container { max-width: 1300px; margin: 100px auto 60px; padding: 20px 5% 40px; display: grid; grid-template-columns: 80px 480px 1fr; gap: 40px; align-items: start; background: var(--white); border-radius: 8px;}
+
+        .thumb-list { display: flex; flex-direction: column; gap: 12px; }
+        .thumb-item { width: 100%; height: 110px; object-fit: cover; cursor: pointer; opacity: 0.5; border-radius: 4px; border: 1px solid transparent; transition: var(--transition); }
+        .thumb-item:hover, .thumb-item.active { opacity: 1; border-color: var(--gold); }
+
+        .gallery-main { position: relative; width: 100%; height: 550px; background: var(--smoke); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;}
+        .gallery-main img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .slide-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; background: rgba(255,255,255,0.8); border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); z-index: 10; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+        .gallery-main:hover .slide-btn { opacity: 1; }
+        .slide-btn:hover { background: var(--gold); color: white; }
+        .btn-prev { left: 15px; }
+        .btn-next { right: 15px; }
+
+        /* Lightbox (Zoom ảnh toàn màn hình) */
+        .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; display: none; justify-content: center; align-items: center; overflow: hidden; }
+        .lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; cursor: zoom-in; transition: transform 0.3s ease; }
+        .lightbox img.zoomed { transform: scale(2); cursor: zoom-out; }
+        .close-lightbox { position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; transition: 0.3s; }
+        .close-lightbox:hover { color: var(--gold); }
+
+        /* Info Section */
+        .info-sticky { position: sticky; top: 100px; padding-left: 20px; }
+        .product-name { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 12px; font-weight: 700; color: var(--black); line-height: 1.2; }
+        
+        .stock-tag { display: inline-block; padding: 4px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; border-radius: 2px; margin-bottom: 15px; letter-spacing: 1px; }
+        .stock-in { background: #F5F5F5; color: #080808; }
+        .stock-low { background: #F5F5F5; color: #B89B5E; }
+        .stock-out { background: #F5F5F5; color: #080808; }
+
+        .product-price { font-size: 24px; font-weight: 700; color: var(--gold); margin-bottom: 20px; }
+        .product-summary { font-size: 14px; line-height: 1.8; color: var(--gray); margin-bottom: 35px; }
+
+        .option-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 15px; color: var(--black); }
+
+        .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--gold); padding: 3px; display: inline-block; margin-bottom: 25px; }
+        .color-inner { width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 2px rgba(0,0,0,0.1);}
+
+        /* Size Box */
+        .size-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 35px; }
+        .size-box { min-width: 45px; height: 45px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); border-radius: 2px; position: relative;}
+        .size-box:hover { border-color: var(--black); }
+        .size-box.active { background: var(--black); color: white; border-color: var(--black); }
+        .size-box.disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; border-color: var(--border); }
+        .size-box.disabled:hover { border-color: var(--border); background: transparent; color: var(--black); }
+
+        /* BUTTONS */
+        .product-actions { margin-bottom: 40px; }
+        .action-row-1 { display: flex; gap: 15px; margin-bottom: 15px; align-items: stretch; }
+        .quantity-box { display: flex; align-items: center; border: 1px solid var(--border); height: 50px; width: 130px; border-radius: 2px; background: var(--white); }
+        .qty-btn { flex: 1; border: none; background: transparent; cursor: pointer; font-size: 18px; color: var(--black); transition: 0.3s; }
+        .qty-btn:hover { background: var(--smoke); }
+        .qty-input { width: 45px; text-align: center; border: none; font-weight: 600; font-size: 15px; outline: none; background: transparent; font-family: 'Montserrat', sans-serif;}
+
+        .btn-cart { flex: 1; background: var(--black); color: white; border: none; height: 50px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: var(--transition); font-size: 12px; border-radius: 2px; }
+        .btn-cart:hover:not(:disabled) { background: var(--ash); }
+        .btn-cart:disabled { background: #ccc; cursor: not-allowed; }
+
+        .btn-buy { width: 100%; background: var(--gold); color: white; border: 1px solid var(--gold); height: 50px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: var(--transition); font-size: 12px; border-radius: 2px; margin-bottom: 15px; }
+        .btn-buy:hover:not(:disabled) { background: white; color: var(--gold); border-color: var(--gold); }
+        .btn-buy:disabled { background: #ccc; border-color: #ccc; cursor: not-allowed; }
+
+        .btn-fav { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--black); height: 50px; font-weight: 600; cursor: pointer; transition: var(--transition); font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 2px; }
+        .btn-fav:hover { border-color: var(--danger); background: var(--danger); color: white; }
+
+        .btn-tryon { width:100%;height:48px;margin:12px 0 15px;background:#fff;border:1px solid var(--black);color:var(--black);font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:var(--transition);border-radius:2px;font-size:12px }
+        .btn-tryon:hover { background:#f5f1e8;border-color:var(--gold);color:#B89B5E }
+        .tryon-modal { display:none;position:fixed;inset:0;z-index:5000;background:#111a;align-items:center;justify-content:center;padding:18px }
+        .tryon-modal.active { display:flex }
+        .tryon-panel { position:relative;width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px #0003 }
+        .tryon-panel h2 { font-size:24px;margin:0 0 6px }
+        .tryon-panel > p { color:var(--gray);font-size:12px;line-height:1.6;margin:0 32px 16px 0 }
+        .tryon-tools {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+        .tryon-tools button,.tryon-upload {display:inline-flex;align-items:center;gap:7px;border:1px solid #ddd;background:#fff;padding:10px 13px;border-radius:9px;cursor:pointer;font-size:11px;font-weight:800;color:#222}
+        .tryon-tools button:hover,.tryon-upload:hover {border-color:var(--gold);background:#E8E8E8}
+        .tryon-upload input {display:none}
+        .tryon-stage {position:relative;width:min(100%,480px);aspect-ratio:3/4;margin:0 auto;background:linear-gradient(145deg,#efede8,#dedbd4);border-radius:14px;overflow:hidden}
+        .tryon-stage img.tryon-source,.tryon-stage video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+        .tryon-stage video {transform:scaleX(-1)}
+        .tryon-empty {position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:25px;color:#6a665e;font-size:12px;line-height:1.6}
+        .tryon-empty i {font-size:34px;color:var(--gold);margin-bottom:12px}
+        .tryon-garment {display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:43%;height:46%;pointer-events:none;filter:drop-shadow(0 9px 14px #0003)}
+        .tryon-garment img {width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.9}
+        .tryon-adjust {display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px;margin:12px auto 0;text-align:left}
+        .tryon-adjust label {font-size:10px;color:#666}.tryon-adjust input {width:100%;accent-color:#B89B5E}
+        .tryon-status {max-width:480px;margin:10px auto 0;color:#B89B5E;font-size:11px;line-height:1.5}
+        .tryon-disclaimer {max-width:480px;margin:8px auto 0;color:#888;font-size:10px;line-height:1.5}
+        .tryon-close { position:absolute;right:14px;top:10px;border:0;background:none;font-size:26px;cursor:pointer }
+
+        /* ACCORDION */
+        .detail-accordion { margin-top: 40px; }
+        .acc-item { border-top: 1px solid var(--border); }
+        .acc-header { padding: 18px 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; font-size: 13px; color: var(--gray); line-height: 1.8; }
+        .acc-item.active .acc-body { max-height: 500px; padding-bottom: 20px; }
+        .acc-body p, .acc-body ul { margin-bottom: 10px; }
+        .acc-body li { margin-bottom: 5px; margin-left: 15px; list-style-type: disc;}
+
+        .upsell-section { padding: 60px 0; background: var(--smoke); border-top: 1px solid var(--border); }
+        .upsell-title { font-family: 'Playfair Display', serif; font-size: 26px; text-align: center; margin-bottom: 40px; font-weight: 700; color: var(--black); }
+        .upsell-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; max-width: 1300px; margin: 0 auto; padding: 0 5%; }
+        .upsell-card { background: white; border-radius: 4px; overflow: hidden; position: relative; text-align: center; transition: var(--transition); }
+        .upsell-img { height: 320px; width: 100%; object-fit: cover; transition: 0.5s ease; }
+        .upsell-card:hover .upsell-img { filter: blur(5px) brightness(0.7); transform: scale(1.05); }
+        .upsell-hover { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); opacity: 0; transition: var(--transition); width: 80%; }
+        .upsell-card:hover .upsell-hover { opacity: 1; top: 50%; }
+        .btn-view { display: block; padding: 12px 0; background: rgba(255,255,255,0.9); color: var(--black); font-weight: 700; font-size: 11px; letter-spacing: 1px; border-radius: 2px; }
+        .btn-view:hover { background: var(--gold); color: white; }
+
+        footer { padding: 40px 5%; text-align: center; background: var(--white); border-top: 1px solid var(--border); }
+        .footer-text { font-size: 12px; color: var(--gray); letter-spacing: 0.5px; }
+
+        @media (max-width: 1024px) {
+            .product-container { grid-template-columns: 1fr; }
+            .thumb-list { order: 2; flex-direction: row; overflow-x: auto; }
+            .gallery-main { order: 1; height: 500px; }
+            .info-sticky { order: 3; padding-left: 0; }
+            .desktop-nav { display: none; }
+            .upsell-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="header-content">
+            <div class="logo"><a href="/home">H-MENSWEAR</a></div>
+            <nav class="desktop-nav">
+                <ul class="header-nav-links">
+                    <li><a href="/products">Sản Phẩm</a></li>
+                    <li><a href="/collections">Bộ Sưu Tập</a></li>
+                    <li><a href="/contact">Liên Hệ</a></li>
+                    <li><a href="/vouchers">Ưu Đãi</a></li>
+                </ul>
+            </nav>
+            <div class="header-icons">
+                <a href="/cart"><i class="fa-solid fa-bag-shopping"></i></a>
+                <a href="/profile"><i class="fa-regular fa-user"></i></a>
+                <i class="fa-solid fa-bars" onclick="toggleMenu()"></i>
+            </div>
+        </div>
+    </header>
+
+    <div id="side-menu" class="side-menu">
+        <div class="side-menu-overlay" onclick="toggleMenu()"></div>
+        <div class="side-menu-content">
+            <div class="side-header">
+                <h3>DANH MỤC</h3>
+                <i class="fa-solid fa-xmark close-menu" onclick="toggleMenu()"></i>
+            </div>
+            <ul class="aside-nav-links">
+                <li><a href="/home">Trang Chủ</a></li>
+                <li><a href="/products">Tất Cả Sản Phẩm</a></li>
+                <li><a href="/collections">Bộ Sưu Tập</a></li>
+                <li><a href="/vouchers">Ưu Đãi</a></li>
+                <li><a href="/contact">Liên Hệ</a></li>
+            </ul>
+            <div class="side-footer">
+                {% if session.get('customer_id') or session.get('user_id') %}
+                    <p class="greeting">Xin chào, <strong>{{ session.get('customer_name') }}</strong></p>
+                    <a href="/logout" class="btn-logout">ĐĂNG XUẤT</a>
+                {% else %}
+                    <p class="greeting">Đăng nhập để nhận ưu đãi</p>
+                    <a href="/login?next=/product/{{ product.id }}" class="btn-logout">ĐĂNG NHẬP</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div id="imageLightbox" class="lightbox" onclick="closeLightbox(event)">
+        <span class="close-lightbox" onclick="closeLightbox(event)">&times;</span>
+        <img id="lightboxImg" src="" onclick="zoomLightbox(event)">
+    </div>
+    <div id="tryonModal" class="tryon-modal" role="dialog" aria-modal="true" aria-labelledby="tryonTitle" onclick="closeTryonModal(event)">
+        <div class="tryon-panel">
+            <button type="button" class="tryon-close" aria-label="Đóng" onclick="closeTryonModal(event)">&times;</button>
+            <h2 id="tryonTitle">Thử đồ online</h2>
+            <p>Chọn ảnh của bạn hoặc mở camera để xem bản phối 2D tham khảo. Ảnh chỉ xử lý trong trình duyệt và không tải lên máy chủ.</p>
+            <div class="tryon-tools">
+                <label class="tryon-upload"><i class="fa-solid fa-image"></i> TẢI ẢNH CỦA BẠN<input id="tryonUpload" type="file" accept="image/*" capture="user"></label>
+                <button type="button" onclick="startTryonCamera()"><i class="fa-solid fa-camera"></i> DÙNG CAMERA</button>
+                <button type="button" onclick="stopTryonCamera();resetTryonPreview()"><i class="fa-solid fa-rotate-left"></i> ĐẶT LẠI</button>
+            </div>
+            <div class="tryon-stage" id="tryonStage">
+                <div class="tryon-empty" id="tryonEmpty"><div><i class="fa-solid fa-person-standing"></i><br>Chụp hoặc tải ảnh toàn thân, đứng thẳng trước nền đủ sáng để xem mẫu ướm thử.</div></div>
+                <img class="tryon-source" id="tryonPhoto" alt="Ảnh thử đồ của bạn">
+                <video id="tryonVideo" autoplay playsinline muted></video>
+                <div class="tryon-garment" id="tryonGarment"><img src="{{ product.hinh_anh or '' }}" alt="{{ product.ten_sp }}"></div>
+            </div>
+            <div class="tryon-adjust">
+                <label>Kích thước mẫu <input id="tryonScale" type="range" min="25" max="70" value="43"></label>
+                <label>Vị trí dọc <input id="tryonPosition" type="range" min="22" max="62" value="38"></label>
+            </div>
+            <div class="tryon-status" id="tryonStatus" aria-live="polite">Đang chờ ảnh hoặc camera.</div>
+            <div class="tryon-disclaimer">Bản ướm này là lớp ảnh 2D có thể điều chỉnh, chưa phải mô phỏng 3D theo cơ thể và không đảm bảo kích thước/quy cách mặc thực tế.</div>
+        </div>
+    </div>
+
+    <main class="product-container">
+        
+        <div class="thumb-list">
+            <img src="{{ product.hinh_anh if product.hinh_anh else 'https://via.placeholder.com/100x140' }}" class="thumb-item active" onclick="changeImg(this.src, this)">
+            {% for img in product.images_list %}
+                <img src="{{ img.hinh_anh }}" class="thumb-item" onclick="changeImg(this.src, this)">
+            {% endfor %}
+        </div>
+
+        <div class="gallery-main">
+            <button class="slide-btn btn-prev" onclick="slideImg(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <img src="{{ product.hinh_anh if product.hinh_anh else 'https://via.placeholder.com/800x1000' }}" id="mainImg" alt="Product Image" onclick="openLightbox(this.src)">
+            <button class="slide-btn btn-next" onclick="slideImg(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div class="info-sticky">
+            <h1 class="product-name">{{ product.ten_sp }}</h1>
+            
+            <span id="stockBadge" class="stock-tag stock-in">Chọn Size để xem tồn kho</span>
+
+            <div class="product-price">{{ "{:,.0f}".format(product.gia_ban) }} VNĐ</div>
+            <p class="product-summary">{{ product.mo_ta if product.mo_ta else 'Chưa có mô tả cho sản phẩm này.' }}</p>
+
+            <div class="product-actions">
+                {% set color_hex = '#cccccc' %}
+                {% if product.mau_sac %}
+                    {% set ms = product.mau_sac | lower %}
+                    {% if 'đen' in ms %}{% set color_hex = '#111111' %}
+                    {% elif 'trắng' in ms %}{% set color_hex = '#ffffff' %}
+                    {% elif 'xanh rêu' in ms %}{% set color_hex = '#080808' %}
+                    {% elif 'xanh navy' in ms %}{% set color_hex = '#080808' %}
+                    {% elif 'xanh' in ms %}{% set color_hex = '#080808' %}
+                    {% elif 'xám' in ms or 'ghi' in ms %}{% set color_hex = '#808080' %}
+                    {% elif 'nâu' in ms %}{% set color_hex = '#080808' %}
+                    {% elif 'be' in ms %}{% set color_hex = '#F5F5DC' %}
+                    {% endif %}
+                {% endif %}
+
+                <div class="option-label">MÀU SẮC: <span style="color:var(--gray); font-weight:500;">{{ product.mau_sac }}</span></div>
+                <div class="color-dot"><div class="color-inner" style="background-color: {{ color_hex }};"></div></div>
+
+                <div class="option-label">KÍCH THƯỚC <span class="size-guide" style="text-decoration: underline; cursor: pointer;">Size Guide</span></div>
+                
+                <div class="size-grid">
+                    {% if product.size_list|length > 0 %}
+                        {% for s in product.size_list %}
+                            <div class="size-box {% if s.so_luong <= 0 %}disabled{% endif %}" 
+                                 onclick="selectSize('{{ s.size }}', this, {{ s.so_luong }})">{{ s.size }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color:var(--danger); font-size: 13px;">Sản phẩm chưa cập nhật size.</p>
+                    {% endif %}
+                </div>
+                <input type="hidden" id="selectedSize" value=""> 
+
+                <div class="action-row-1">
+                    <div class="quantity-box">
+                        <button type="button" class="qty-btn" onclick="updateQty(-1)">-</button>
+                        <input type="text" class="qty-input" id="qtyInput" value="1" readonly>
+                        <button type="button" class="qty-btn" onclick="updateQty(1)">+</button>
+                    </div>
+                    <button type="button" class="btn-cart" id="btnCart" onclick="addToCart(false)" disabled>Thêm Vào Giỏ Hàng</button>
+                </div>
+                
+                <button type="button" class="btn-buy" id="btnBuy" onclick="addToCart(true)" disabled>Mua Ngay</button>
+
+                <button type="button" class="btn-fav" onclick="toggleFavorite({{ product.id }}, 'add')">
+                    <i class="fa-regular fa-heart"></i> Thêm Vào Yêu Thích
+                </button>
+                <button type="button" class="btn-tryon" onclick="openTryonModal()"><i class="fa-solid fa-shirt"></i> Thử đồ online</button>
+            </div>
+
+            <div class="detail-accordion">
+                <div class="acc-item active">
+                    <div class="acc-header">Chi Tiết Sản Phẩm <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="acc-body">
+                        <ul>
+                            <li><strong>Tên sản phẩm:</strong> {{ product.ten_sp }}</li>
+                            <li><strong>Phân loại:</strong> {{ product.ten_loai }}</li>
+                            <li><strong>Nhà sản xuất:</strong> {{ product.ten_nsx }}</li>
+                            <li><strong>Màu sắc:</strong> {{ product.mau_sac }}</li>
+                            <li><strong>Mã vạch:</strong> {{ product.ma_vach if product.ma_vach else '---' }}</li>
+                            <li><strong>Mô tả:</strong> {{ product.mo_ta if product.mo_ta else 'Chưa có thông tin.' }}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acc-item">
+                    <div class="acc-header">Bảo Quản & Giặt Ủi <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="acc-body">
+                        <ul>
+                            <li>Chỉ giặt khô (Dry Clean Only).</li>
+                            <li>Treo bằng móc gỗ to bản để giữ form vai.</li>
+                            <li>Tránh tiếp xúc trực tiếp với nhiệt độ cao hoặc ánh nắng gắt trong thời gian dài.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acc-item">
+                    <div class="acc-header">Vận Chuyển & Đổi Trả <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="acc-body">
+                        <ul>
+                            <li>Giao hàng hỏa tốc trong 2H (Nội thành Hà Nội & TP.HCM).</li>
+                            <li>Miễn phí vận chuyển toàn quốc cho đơn hàng từ 2.000.000đ.</li>
+                            <li>Hỗ trợ đổi trả/chỉnh sửa form dáng miễn phí trong vòng 15 ngày.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section class="upsell-section">
+        <h2 class="upsell-title">Khám Phá Thêm</h2>
+        <div class="upsell-grid">
+            {% for rp in related_products %}
+            <div class="upsell-card">
+                <img src="{{ rp.hinh_anh }}" class="upsell-img">
+                <div class="upsell-hover"><a href="/product/{{ rp.id }}" class="btn-view">XEM CHI TIẾT</a></div>
+                <div style="padding:15px; text-align: center;">
+                    <h4 style="font-size:13px; margin-bottom:8px; font-weight: 600;">{{ rp.ten_sp }}</h4>
+                    <p style="color:var(--gold); font-weight:700; font-size: 14px;">{{ "{:,.0f}".format(rp.gia_ban) }}đ</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if outfit_products %}
+    <section class="upsell-section">
+        <h2 class="upsell-title">GỢI Ý PHỐI CÙNG</h2>
+        <div class="upsell-grid">
+            {% for rp in outfit_products %}
+            <div class="upsell-card"><img src="{{ rp.hinh_anh or 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600' }}" class="upsell-img" alt="{{ rp.ten_sp }}"><div style="padding:15px;text-align:center"><h4>{{ rp.ten_sp }}</h4><p style="color:var(--gold);font-weight:700">{{ "{:,.0f}".format(rp.gia_ban) }}đ</p><a href="/product/{{ rp.id }}" class="btn-view">XEM CHI TIẾT</a></div></div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <footer>
+        <p class="footer-text">© 2026 H-MENSWEAR. All rights reserved. Định hình phong cách phái mạnh.</p>
+    </footer>
+
+    <script>
+        let tryonStream = null, tryonObjectUrl = null;
+        function openTryonModal() {
+            document.getElementById('tryonModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeTryonModal(event) {
+            const close = !event || event.target.id === 'tryonModal' || event.target.closest('.tryon-close');
+            if (close) {
+                document.getElementById('tryonModal').classList.remove('active');
+                document.body.style.overflow = '';
+                stopTryonCamera();
+                if (tryonObjectUrl) { URL.revokeObjectURL(tryonObjectUrl); tryonObjectUrl = null; }
+                document.getElementById('tryonPhoto').removeAttribute('src');
+                document.getElementById('tryonPhoto').style.display = 'none';
+                document.getElementById('tryonGarment').style.display = 'none';
+                document.getElementById('tryonEmpty').style.display = 'grid';
+            }
+        }
+        function resetTryonPreview() {
+            const photo = document.getElementById('tryonPhoto');
+            photo.removeAttribute('src'); photo.style.display = 'none';
+            document.getElementById('tryonVideo').style.display = 'none';
+            document.getElementById('tryonGarment').style.display = 'none';
+            document.getElementById('tryonEmpty').style.display = 'grid';
+            document.getElementById('tryonStatus').textContent = 'Đang chờ ảnh hoặc camera.';
+            if (tryonObjectUrl) { URL.revokeObjectURL(tryonObjectUrl); tryonObjectUrl = null; }
+        }
+        document.getElementById('tryonUpload').addEventListener('change', event => {
+            const file = event.target.files && event.target.files[0]; if (!file) return;
+            if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) {
+                document.getElementById('tryonStatus').textContent = 'Chọn ảnh hợp lệ, dung lượng tối đa 12MB.'; event.target.value = ''; return;
+            }
+            stopTryonCamera();
+            if (tryonObjectUrl) URL.revokeObjectURL(tryonObjectUrl);
+            tryonObjectUrl = URL.createObjectURL(file);
+            const photo = document.getElementById('tryonPhoto'); photo.src = tryonObjectUrl; photo.style.display = 'block';
+            document.getElementById('tryonVideo').style.display = 'none';
+            document.getElementById('tryonEmpty').style.display = 'none';
+            document.getElementById('tryonGarment').style.display = 'block';
+            document.getElementById('tryonStatus').textContent = 'Ảnh đang hiển thị cục bộ trên thiết bị. Kéo thanh chỉnh để căn vị trí và kích thước mẫu.';
+            event.target.value = '';
+        });
+        async function startTryonCamera() {
+            const status = document.getElementById('tryonStatus');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'Trình duyệt không hỗ trợ camera hoặc trang chưa chạy trên HTTPS/localhost.'; return;
+            }
+            stopTryonCamera();
+            try {
+                tryonStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+                const video = document.getElementById('tryonVideo'); video.srcObject = tryonStream; video.style.display = 'block'; await video.play();
+                document.getElementById('tryonPhoto').style.display = 'none';
+                document.getElementById('tryonEmpty').style.display = 'none';
+                document.getElementById('tryonGarment').style.display = 'block';
+                status.textContent = 'Camera đang chạy trên thiết bị. Nhấn “Đặt lại” hoặc đóng cửa sổ để tắt camera.';
+            } catch (error) {
+                status.textContent = error.name === 'NotAllowedError' ? 'Bạn chưa cấp quyền camera. Hãy cho phép camera trong trình duyệt rồi thử lại.' : 'Không mở được camera. Kiểm tra thiết bị hoặc chọn tải ảnh lên.';
+            }
+        }
+        function stopTryonCamera() {
+            if (tryonStream) tryonStream.getTracks().forEach(track => track.stop());
+            tryonStream = null;
+            const video = document.getElementById('tryonVideo'); if (video) { video.pause(); video.srcObject = null; video.style.display = 'none'; }
+        }
+        document.getElementById('tryonScale').addEventListener('input', event => { document.getElementById('tryonGarment').style.width = event.target.value + '%'; });
+        document.getElementById('tryonPosition').addEventListener('input', event => { document.getElementById('tryonGarment').style.top = event.target.value + '%'; });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeTryonModal();
+        });
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); }
+        
+        let lastScrollTop = 0;
+        const mainHeader = document.getElementById('main-header');
+        window.addEventListener('scroll', function() {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > 50) mainHeader.classList.add('scrolled'); else mainHeader.classList.remove('scrolled');
+            if (scrollTop > lastScrollTop && scrollTop > 150) mainHeader.classList.add('header-hidden'); else mainHeader.classList.remove('header-hidden');
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; 
+        });
+
+        // LOGIC LƯỚT ẢNH & MŨI TÊN
+        const thumbs = Array.from(document.querySelectorAll('.thumb-item'));
+        const mainImg = document.getElementById('mainImg');
+        let currentImgIndex = 0;
+
+        function changeImg(src, elem) {
+            mainImg.src = src;
+            thumbs.forEach(t => t.classList.remove('active'));
+            if(elem) elem.classList.add('active');
+            currentImgIndex = thumbs.indexOf(elem);
+        }
+
+        function slideImg(direction) {
+            currentImgIndex += direction;
+            if (currentImgIndex >= thumbs.length) currentImgIndex = 0;
+            if (currentImgIndex < 0) currentImgIndex = thumbs.length - 1;
+            
+            const nextThumb = thumbs[currentImgIndex];
+            mainImg.src = nextThumb.src;
+            
+            thumbs.forEach(t => t.classList.remove('active'));
+            nextThumb.classList.add('active');
+        }
+
+        // LOGIC LIGHTBOX (ZOOM ẢNH TOÀN MÀN HÌNH)
+        const lightbox = document.getElementById('imageLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        function openLightbox(src) {
+            lightboxImg.src = src;
+            lightboxImg.classList.remove('zoomed'); 
+            lightbox.style.display = 'flex';
+        }
+
+        function closeLightbox(e) {
+            if (e.target === lightbox || e.target.classList.contains('close-lightbox')) {
+                lightbox.style.display = 'none';
+            }
+        }
+
+        function zoomLightbox(e) {
+            e.stopPropagation(); 
+            lightboxImg.classList.toggle('zoomed');
+        }
+
+        // ACCORDION JAVASCRIPT
+        document.querySelectorAll('.acc-header').forEach(h => {
+            h.addEventListener('click', () => { 
+                h.parentElement.classList.toggle('active'); 
+            });
+        });
+
+        // LOGIC CHỌN SIZE & KIỂM TRA TỒN KHO
+        let maxQtyAllowed = 0;
+
+        function selectSize(size, elem, qty) {
+            if (qty <= 0) return;
+
+            document.querySelectorAll('.size-box').forEach(el => el.classList.remove('active'));
+            elem.classList.add('active');
+            document.getElementById('selectedSize').value = size;
+
+            const badge = document.getElementById('stockBadge');
+            const qtyInput = document.getElementById('qtyInput');
+            const btnCart = document.getElementById('btnCart');
+            const btnBuy = document.getElementById('btnBuy');
+
+            maxQtyAllowed = parseInt(qty);
+            qtyInput.value = 1; 
+
+            if (maxQtyAllowed < 10) {
+                badge.className = 'stock-tag stock-low';
+                badge.innerText = 'Sắp hết hàng (Chỉ còn ' + maxQtyAllowed + ')';
+            } else {
+                badge.className = 'stock-tag stock-in';
+                badge.innerText = 'Còn hàng';
+            }
+
+            btnCart.disabled = false;
+            btnBuy.disabled = false;
+        }
+
+        function updateQty(change) {
+            let input = document.getElementById('qtyInput');
+            let current = parseInt(input.value);
+            let next = current + change;
+            
+            if (next >= 1 && next <= maxQtyAllowed) {
+                input.value = next;
+            } else if (next > maxQtyAllowed) {
+                alert('Rất tiếc, kho chỉ còn tối đa ' + maxQtyAllowed + ' sản phẩm cho size này!');
+            }
+        }
+
+        window.onload = () => {
+            const availableSizes = document.querySelectorAll('.size-box:not(.disabled)');
+            if(availableSizes.length > 0) {
+                availableSizes[0].click();
+            } else {
+                document.getElementById('stockBadge').className = 'stock-tag stock-out';
+                document.getElementById('stockBadge').innerText = 'Hết hàng toàn bộ size';
+            }
+        };
+
+        function toggleFavorite(productId, action) {
+            fetch('/api/favorite/toggle', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({product_id:productId, action:action})})
+            .then(async res => { const data=await res.json(); if(res.status===401 || data.status==='unauthorized'){ window.location.href='/login?next='+encodeURIComponent(window.location.pathname); return; } if(!res.ok || data.status!=='success') throw new Error(data.message || 'Không thể cập nhật yêu thích'); alert(action==='add'?'Đã thêm vào danh sách yêu thích!':'Đã cập nhật danh sách yêu thích.'); })
+            .catch(err=>alert(err.message));
+        }
+        const productViewStarted = Date.now();
+        window.addEventListener('pagehide', () => {
+            const seconds=Math.round((Date.now()-productViewStarted)/1000);
+            const body=JSON.stringify({product_id:{{ product.id }},seconds:seconds});
+            if(navigator.sendBeacon){ navigator.sendBeacon('/api/behavior/duration', new Blob([body],{type:'application/json'})); }
+        });
+
+        function addToCart(isBuyNow) {
+            const productId = {{ product.id }};
+            const size = document.getElementById('selectedSize').value;
+            const qty = document.getElementById('qtyInput').value;
+
+            if(!size) { alert("Vui lòng chọn Kích thước!"); return; }
+
+            if (isBuyNow) {
+                window.location.href = `/checkout?buy_now=true&product_id=${productId}&size=${size}&qty=${qty}`;
+                return;
+            }
+
+            fetch('/api/cart/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ product_id: productId, size: size, quantity: qty })
+            })
+            .then(res => {
+                if(res.status === 401) { window.location.href = '/login?next=/product/' + productId; throw new Error('Chưa đăng nhập'); }
+                return res.json();
+            })
+            .then(data => {
+                if(data.status === 'success') { alert('Đã thêm sản phẩm vào giỏ hàng!'); } 
+                else { alert('Lỗi: ' + data.message); }
+            });
+        }
+    </script>
+{% include 'user/chat_widget.html' %}
+</body>
+</html>

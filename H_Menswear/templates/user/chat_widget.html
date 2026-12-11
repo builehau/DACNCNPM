@@ -1,0 +1,152 @@
+<style>
+    #stylist-widget, #stylist-widget * { box-sizing:border-box; }
+    #stylist-widget { position:fixed;right:18px;bottom:18px;z-index:1500;color:#171717; }
+    #stylist-toggle { border:1px solid #B89B5E;border-radius:999px;padding:13px 18px;color:#171717;background:#B89B5E;box-shadow:0 8px 28px #0003;cursor:pointer;font-weight:800; }
+    #stylist-toggle:hover { filter:brightness(.96);transform:translateY(-1px) }
+    #stylist-panel { display:none;position:absolute;right:0;bottom:62px;width:min(410px,calc(100vw - 28px));height:min(650px,calc(100dvh - 110px));background:#fff;border:1px solid #e7e1d5;border-radius:20px;box-shadow:0 20px 70px #0003;overflow:hidden;flex-direction:column; }
+    #stylist-panel.open { display:flex; }
+    .stylist-head { background:#171717;color:#fff;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px; }
+    .stylist-head strong { font-size:13px;letter-spacing:.04em; }
+    .stylist-head small { display:block;color:#B89B5E;font-size:10px;margin-top:4px; }
+    .stylist-head-actions { display:flex;align-items:center;gap:10px }
+    #stylist-clear,#stylist-close { border:0;color:#fff;background:transparent;cursor:pointer }
+    #stylist-clear { font-size:10px;text-decoration:underline;text-underline-offset:3px }
+    #stylist-close { font-size:22px;line-height:1 }
+    #stylist-messages { padding:14px;overflow-y:auto;flex:1;background:#f8f8f7;scroll-behavior:smooth; }
+    .stylist-bubble { background:#fff;border:1px solid #e8e5df;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .stylist-bubble.user { color:#fff;background:#222;border-color:#222;margin-left:46px;border-bottom-right-radius:5px; }
+    .stylist-bubble.thinking { color:#B89B5E;border-color:#e9dfca;background:#E8E8E8; }
+    .stylist-steps { display:flex;gap:5px;margin-top:8px }
+    .stylist-steps i { width:5px;height:5px;border-radius:50%;background:#B89B5E;animation:stylistPulse 1s infinite alternate }
+    .stylist-steps i:nth-child(2){animation-delay:.2s}.stylist-steps i:nth-child(3){animation-delay:.4s}
+    @keyframes stylistPulse { to { opacity:.25;transform:translateY(-2px) } }
+    .stylist-products { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 13px; }
+    .stylist-product { text-decoration:none;border:1px solid #e5e2dc;border-radius:12px;overflow:hidden;background:#fff;color:#171717;font-size:10px;transition:.2s; }
+    .stylist-product:hover { border-color:#B89B5E;transform:translateY(-2px) }
+    .stylist-product img { width:100%;height:112px;object-fit:cover;display:block;background:#f1f1f1; }
+    .stylist-product div { padding:8px; }
+    .stylist-product strong { display:block;line-height:1.4;margin-bottom:4px; }
+    .stylist-product small { display:block;color:#777;margin-bottom:5px }
+    .stylist-product em { display:block;color:#B89B5E;font-style:normal;font-weight:800; }
+    .stylist-size { color:#697386;margin-top:4px; }
+    .stylist-brands { display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 13px }
+    .stylist-brands a { text-decoration:none;border:1px solid #e5dfd2;background:#E8E8E8;color:#B89B5E;border-radius:20px;padding:7px 9px;font-size:10px;font-weight:700 }
+    .stylist-shortcuts { display:flex;gap:6px;overflow:auto;padding:9px 11px 0;background:#fff }
+    .stylist-shortcuts button { flex:none;border:1px solid #e9e2d5;background:#E8E8E8;color:#B89B5E;border-radius:99px;padding:7px 9px;font-size:10px;cursor:pointer }
+    .stylist-form { border-top:0;padding:10px 11px 11px;background:#fff; }
+    .stylist-form input { width:100%;min-width:0;padding:10px;border:1px solid #dcd9d2;border-radius:10px;font-size:12px;margin-bottom:7px;outline:none; }
+    .stylist-form input:focus { border-color:#B89B5E;box-shadow:0 0 0 3px #B89B5E22 }
+    .stylist-measures { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
+    .stylist-form button.send { width:100%;padding:10px;border:0;border-radius:10px;background:#B89B5E;color:#171717;font-weight:800;cursor:pointer;margin-top:1px; }
+    .stylist-form button:disabled { opacity:.55;cursor:wait; }
+    @media(max-width:480px) { #stylist-widget{right:12px;bottom:12px} #stylist-toggle{padding:12px 15px;font-size:12px} #stylist-panel{right:-4px;bottom:58px;height:min(75dvh,620px)} }
+</style>
+<div id="stylist-widget" data-product-id="{{ product.id if product is defined else '' }}" data-admin="{{ '1' if request.path.startswith('/admin') else '0' }}">
+    <section id="stylist-panel" aria-label="Trợ lý trang phục" aria-hidden="true">
+        <header class="stylist-head">
+            <div><strong id="stylist-title">TRỢ LÝ PHỐI ĐỒ</strong><small id="stylist-subtitle">Tư vấn theo sản phẩm, nhu cầu và hàng còn</small></div>
+            <div class="stylist-head-actions"><button id="stylist-clear" type="button">Xóa lịch sử</button><button id="stylist-close" type="button" aria-label="Đóng tư vấn">×</button></div>
+        </header>
+        <div id="stylist-messages" aria-live="polite">
+            <div class="stylist-bubble">Bạn đang tìm đồ cho dịp nào? Hỏi về sản phẩm bán chạy, thương hiệu, mùa lạnh, đi làm, size hoặc cách phối đồ nhé.</div>
+        </div>
+        <div class="stylist-shortcuts" aria-label="Câu hỏi nhanh">
+            {% if request.path.startswith('/admin') %}
+            <button type="button" data-prompt="Khách hàng tìm kiếm sản phẩm nào nhiều nhất?">Tìm nhiều</button>
+            <button type="button" data-prompt="Nên nhập thêm sản phẩm nào?">Nhập thêm</button>
+            <button type="button" data-prompt="Nên giảm nhập các sản phẩm nào?">Giảm nhập</button>
+            <button type="button" data-prompt="Doanh thu quý 1 năm nay là bao nhiêu?">Doanh thu Q1</button>
+            <button type="button" data-prompt="Nhân viên nào có doanh thu cao nhất?">Nhân viên</button>
+            <button type="button" data-prompt="Khách hàng nào mua nhiều nhất?">Khách hàng</button>
+            {% else %}
+            <button type="button" data-prompt="Gợi ý sản phẩm bán chạy nhất">Bán chạy</button>
+            <button type="button" data-prompt="Gợi ý trang phục phù hợp đi làm">Đi làm</button>
+            <button type="button" data-prompt="Gợi ý trang phục phù hợp mùa đông">Mùa lạnh</button>
+            <button type="button" data-prompt="Sản phẩm nào ít được quan tâm">Ít được quan tâm</button>
+            {% endif %}
+        </div>
+        <form class="stylist-form" id="stylist-form">
+            <input id="stylist-message" type="text" maxlength="500" autocomplete="off" placeholder="Ví dụ: áo Yody đi làm dưới 700k" aria-label="Nhu cầu trang phục">
+            <div class="stylist-measures"><input id="stylist-height" type="number" min="130" max="220" placeholder="Chiều cao (cm)" aria-label="Chiều cao cm"><input id="stylist-weight" type="number" min="35" max="180" placeholder="Cân nặng (kg)" aria-label="Cân nặng kg"></div>
+            <button class="send" id="stylist-send" type="submit">GỬI YÊU CẦU</button>
+        </form>
+    </section>
+    <button id="stylist-toggle" type="button" aria-expanded="false"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ 'Trợ lý quản trị' if request.path.startswith('/admin') else 'Tư vấn trang phục' }}</button>
+</div>
+<script>
+(() => {
+    const root = document.getElementById('stylist-widget');
+    if (!root) return;
+    const admin = root.dataset.admin === '1';
+    const endpoint = admin ? '/admin/api/stylist/' : '/api/stylist/';
+    const panel = document.getElementById('stylist-panel');
+    const toggle = document.getElementById('stylist-toggle');
+    const log = document.getElementById('stylist-messages');
+    const form = document.getElementById('stylist-form');
+    const message = document.getElementById('stylist-message');
+    const send = document.getElementById('stylist-send');
+    if (admin) {
+        document.getElementById('stylist-title').textContent = 'TRỢ LÝ QUẢN TRỊ';
+        document.getElementById('stylist-subtitle').textContent = 'Tra cứu bán chạy, hàng tồn và xu hướng';
+        message.placeholder = 'Ví dụ: nên nhập thêm mẫu nào?';
+    }
+    const addBubble = (text, kind='') => {
+        const node = document.createElement('div'); node.className = 'stylist-bubble' + (kind ? ' ' + kind : ''); node.textContent = text; log.appendChild(node); log.scrollTop = log.scrollHeight; return node;
+    };
+    const renderProducts = (products) => {
+        if (!products || !products.length) return;
+        const grid = document.createElement('div'); grid.className = 'stylist-products';
+        products.forEach(product => {
+            const link = document.createElement('a'); link.className = 'stylist-product'; link.href = '/product/' + encodeURIComponent(product.id);
+            const image = document.createElement('img'); image.loading = 'lazy';
+            const imageUrl = String(product.hinh_anh || '');
+            if (imageUrl.startsWith('https://') || imageUrl.startsWith('http://') || imageUrl.startsWith('/static/')) image.src = imageUrl;
+            image.alt = String(product.ten_sp || 'Sản phẩm');
+            const info = document.createElement('div'); const name = document.createElement('strong'); name.textContent = String(product.ten_sp || 'Sản phẩm');
+            const brand = document.createElement('small'); brand.textContent = String(product.ten_nsx || product.ten_loai || 'H-Menswear');
+            const price = document.createElement('em'); price.textContent = Number(product.gia_ban || 0).toLocaleString('vi-VN') + 'đ'; info.append(name,brand,price);
+            if (product.available_sizes && product.available_sizes.length) { const sizes = document.createElement('small'); sizes.className = 'stylist-size'; sizes.textContent = (product.size_hint ? 'Gợi ý ' + product.size_hint + ' · ' : '') + 'Còn size ' + product.available_sizes.map(row => row.size).join(', '); info.appendChild(sizes); }
+            link.append(image,info); grid.appendChild(link);
+        });
+        log.appendChild(grid); log.scrollTop = log.scrollHeight;
+    };
+    const renderBrands = (brands) => {
+        if (!brands || !brands.length) return;
+        const list = document.createElement('div'); list.className = 'stylist-brands';
+        brands.forEach(brand => { const link = document.createElement('a'); link.href = '/collections?brand=' + encodeURIComponent(brand.id); link.textContent = String(brand.ten_nsx) + ' · ' + Number(brand.searches || 0) + ' tìm'; list.appendChild(link); });
+        log.appendChild(list);
+    };
+    const renderHistory = async () => {
+        try {
+            const response = await fetch(endpoint + 'history'); const data = await response.json();
+            if (!data.messages || !data.messages.length) return;
+            log.replaceChildren();
+            data.messages.forEach(item => { addBubble(item.content, item.role === 'user' ? 'user' : ''); if (item.products && item.products.length) renderProducts(item.products); });
+        } catch (_) { /* New chats remain available if prior history cannot be loaded. */ }
+    };
+    const openPanel = (open) => { panel.classList.toggle('open',open); panel.setAttribute('aria-hidden',String(!open)); toggle.setAttribute('aria-expanded',String(open)); if (open) message.focus(); };
+    toggle.addEventListener('click',()=>openPanel(!panel.classList.contains('open')));
+    document.getElementById('stylist-close').addEventListener('click',()=>openPanel(false));
+    document.getElementById('stylist-clear').addEventListener('click',async()=>{
+        if (!confirm('Xóa lịch sử trò chuyện trên tài khoản/phiên này?')) return;
+        await fetch(endpoint + 'history/clear',{method:'POST'}); log.replaceChildren();
+        addBubble('Lịch sử đã được xóa. Bạn muốn tìm sản phẩm hoặc tư vấn điều gì?');
+    });
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')openPanel(false)});
+    document.querySelectorAll('.stylist-shortcuts button').forEach(button=>button.addEventListener('click',()=>{message.value=button.dataset.prompt;form.requestSubmit()}));
+    form.addEventListener('submit',async event=>{
+        event.preventDefault(); const text=message.value.trim(); const height=document.getElementById('stylist-height').value; const weight=document.getElementById('stylist-weight').value;
+        if(!text && !(height && weight)){message.focus();return}
+        if(text)addBubble(text,'user'); message.value=''; send.disabled=true; send.textContent='ĐANG TRA CỨU...';
+        const thinking=addBubble('Đang phân tích nhu cầu…\nĐang đối chiếu sản phẩm, size và tồn kho','thinking');
+        const dots=document.createElement('div'); dots.className='stylist-steps'; dots.innerHTML='<i></i><i></i><i></i>'; thinking.appendChild(dots);
+        try {
+            const response=await fetch(endpoint+'chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,height_cm:height,weight_kg:weight,product_id:root.dataset.productId||null})});
+            const data=await response.json(); if(!response.ok||data.status!=='success')throw new Error(data.message||'Chưa thể lấy gợi ý.');
+            thinking.remove(); addBubble(data.reply||'Mình đã tìm được một số gợi ý.'); renderProducts(data.products); renderBrands(data.brands);
+        } catch(error) { thinking.remove(); addBubble(error.message||'Không kết nối được tới trợ lý lúc này.'); }
+        finally { send.disabled=false; send.textContent='GỬI YÊU CẦU'; log.scrollTop=log.scrollHeight; }
+    });
+    renderHistory();
+})();
+</script>

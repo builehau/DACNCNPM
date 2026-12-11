@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản Phẩm Yêu Thích | H-Menswear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --gold: #B89B5E; --black: #111111; --bg: #FAFAFA; --border: #EAEAEA; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg); color: var(--black); }
+        header { background: #fff; padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;}
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: bold; letter-spacing: 2px; text-decoration: none; color: var(--black);}
+
+        .container { max-width: 1200px; margin: 50px auto; padding: 0 5%; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 32px; text-align: center; margin-bottom: 50px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 35px; }
+        
+        .fav-card { position: relative; background: #fff; border: 1px solid transparent; padding-bottom: 20px; transition: 0.3s; text-align: center; border-radius: 4px; overflow: hidden;}
+        .fav-card:hover { border-color: var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.05); transform: translateY(-5px);}
+        
+        .fav-img { height: 340px; display: block; overflow: hidden; margin-bottom: 20px; position: relative; }
+        .fav-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        .fav-card:hover .fav-img img { transform: scale(1.05); }
+
+        .btn-remove { position: absolute; top: 15px; right: 15px; width: 35px; height: 35px; border-radius: 50%; background: #fff; border: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 10; transition: 0.3s; color: #888;}
+        .btn-remove:hover { background: #080808; color: white; transform: rotate(90deg); }
+
+        .fav-name { font-size: 14px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; padding: 0 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .fav-price { color: var(--gold); font-weight: 600; font-size: 16px; margin-bottom: 15px; }
+        
+        .btn-view { display: inline-block; padding: 12px 30px; border: 1px solid var(--black); color: var(--black); text-decoration: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;}
+        .btn-view:hover { background: var(--black); color: white; }
+
+        .empty-state { text-align: center; padding: 100px 0; color: #888; }
+        .empty-state i { font-size: 60px; margin-bottom: 20px; color: #ddd; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <header>
+        <a href="/home" class="logo">H-MENSWEAR</a>
+        <a href="/products" style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--black); text-decoration:none;">Đến Cửa Hàng <i class="fa-solid fa-arrow-right"></i></a>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">SẢN PHẨM BẠN ĐÃ THÍCH</h1>
+        
+        {% if favorites %}
+            <div class="fav-grid">
+                {% for p in favorites %}
+                <div class="fav-card">
+                    <button class="btn-remove" onclick="removeFav({{ p.id }})" title="Xóa khỏi danh sách"><i class="fa-solid fa-xmark"></i></button>
+                    <a href="/product/{{ p.id }}" class="fav-img">
+                        <img src="{{ p.hinh_anh }}" alt="{{ p.ten_sp }}">
+                    </a>
+                    <h3 class="fav-name">{{ p.ten_sp }}</h3>
+                    <p class="fav-price">{{ "{:,.0f}".format(p.gia_ban) }}₫</p>
+                    <a href="/product/{{ p.id }}" class="btn-view">Xem chi tiết</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-heart-crack"></i>
+                <p style="font-size: 18px; margin-bottom: 10px; color: var(--black); font-weight: bold;">Danh sách yêu thích của bạn đang trống</p>
+                <p style="font-size: 14px;">Hãy thả tim những sản phẩm bạn thích để mua lại vào lần sau.</p>
+                <a href="/products" style="display: inline-block; margin-top: 20px; padding: 12px 30px; background: var(--black); color: white; text-decoration: none; font-weight: bold; font-size: 12px; text-transform: uppercase;">Mua Sắm Ngay</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <script>
+        function removeFav(productId) {
+            if(!confirm("Xóa sản phẩm này khỏi danh sách yêu thích?")) return;
+            
+            fetch('/api/favorite/toggle', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ product_id: productId, action: 'remove' }) 
+            })
+            .then(res => res.json())
+            .then(data => { 
+                if(data.status === 'success') {
+                    location.reload(); 
+                }
+            });
+        }
+    </script>
+{% include 'user/chat_widget.html' %}
+</body>
+</html>

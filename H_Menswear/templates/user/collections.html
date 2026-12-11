@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Editorial Collection | H-Menswear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #111; --bg: #FAFAFA; --gold: #B89B5E; 
+            --text-muted: #888; --transition: 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--primary); font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+        
+        /* Font chữ Nghệ thuật */
+        .serif-text { font-family: 'Playfair Display', serif; }
+
+        /* ================= NAVBAR TỐI GIẢN ================= */
+        header { background: transparent; padding: 30px 5%; display: flex; justify-content: space-between; align-items: center; position: absolute; top: 0; width: 100%; z-index: 100;}
+        .logo { font-size: 20px; font-weight: 700; color: var(--primary); text-decoration: none; letter-spacing: 4px; text-transform: uppercase;}
+        .nav-links { list-style: none; display: flex; gap: 40px; }
+        .nav-links a { text-decoration: none; color: var(--primary); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+        .cart-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--primary); transition: 0.3s;}
+        .cart-btn:hover { color: var(--gold); }
+        .menu-toggle { display:none;border:1px solid #ddd;background:rgba(255,255,255,.8);border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:16px }
+
+        /* ================= HERO EDITORIAL ================= */
+        .hero-section { height: 65vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 50px; text-align: center; }
+        .hero-title { font-size: 6vw; font-weight: 400; text-transform: uppercase; letter-spacing: 8px; margin-bottom: 10px; line-height: 1; }
+        .hero-subtitle { font-size: 14px; font-weight: 300; letter-spacing: 4px; color: var(--text-muted); text-transform: uppercase; }
+
+        /* ================= BỘ LỌC TEXT NẰM NGANG ================= */
+        .elegant-filter { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 40px; border-top: 1px solid #EAEAEA; border-bottom: 1px solid #EAEAEA; padding: 25px 5%; margin-bottom: 80px; }
+        .filter-link { text-decoration: none; color: var(--text-muted); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; position: relative;}
+        .filter-link:hover, .filter-link.active { color: var(--primary); }
+        .filter-link.active::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 100%; height: 1px; background: var(--primary); }
+        
+        .sort-dropdown { border: none; background: transparent; font-family: 'Montserrat'; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); outline: none; cursor: pointer; font-weight: 600;}
+
+        /* ================= LƯỚI SẢN PHẨM BẤT ĐỐI XỨNG (MASONRY/MAGAZINE) ================= */
+        .editorial-grid { max-width: 1400px; margin: 0 auto; padding: 0 5%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 40px 60px; padding-bottom: 100px;}
+        
+        .art-card { text-decoration: none; color: inherit; display: block; position: relative; margin-bottom: 40px; }
+        
+        /* CÔNG THỨC SẮP XẾP SO LE NGHỆ THUẬT:
+           Item 1: Nhỏ (5 cột)
+           Item 2: To (7 cột) + Đẩy thụt xuống
+           Item 3: To (7 cột)
+           Item 4: Nhỏ (5 cột) + Đẩy thụt xuống 
+        */
+        .art-card:nth-child(4n + 1) { grid-column: span 5; }
+        .art-card:nth-child(4n + 2) { grid-column: span 7; margin-top: 150px; }
+        .art-card:nth-child(4n + 3) { grid-column: span 7; }
+        .art-card:nth-child(4n + 4) { grid-column: span 5; margin-top: 150px; }
+
+        .img-wrapper { position: relative; overflow: hidden; background: #e9e9e9; }
+        .img-wrapper img { width: 100%; height: auto; display: block; filter: grayscale(100%) contrast(1.1); transition: var(--transition); }
+        
+        /* Hiệu ứng khi Hover */
+        .art-card:hover .img-wrapper img { filter: grayscale(0%); transform: scale(1.04); }
+
+        .btn-quick-add { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.95); color: var(--primary); border: none; padding: 15px 30px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; opacity: 0; transition: 0.4s ease; backdrop-filter: blur(5px);}
+        .art-card:hover .btn-quick-add { opacity: 1; }
+        .btn-quick-add:hover { background: var(--primary); color: white; }
+
+        /* Thông tin sản phẩm */
+        .art-info { margin-top: 25px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .art-title-box { max-width: 70%; }
+        .art-brand { font-size: 10px; text-transform: uppercase; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 8px; display: block;}
+        .art-name { font-size: 20px; font-weight: 400; line-height: 1.3; }
+        .art-price { font-size: 16px; font-weight: 500; font-family: 'Montserrat'; }
+
+        /* ================= PHÂN TRANG ================= */
+        .pagination { display: flex; justify-content: center; gap: 15px; margin-bottom: 80px; }
+        .btn-page { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border: 1px solid #ddd; border-radius: 50%; color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; }
+        .btn-page:hover, .btn-page.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .collection-rail { position:fixed;right:18px;top:42%;z-index:90;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 8px;background:#fffdf8e8;border:1px solid #e7dfd0;border-radius:30px;box-shadow:0 8px 28px #1112;backdrop-filter:blur(8px) }
+        .collection-rail a { width:10px;height:10px;border-radius:50%;background:#c9c4b8;display:block;position:relative;transition:.2s }
+        .collection-rail a:hover,.collection-rail a:focus { background:var(--gold);transform:scale(1.35);outline:none }
+        .collection-rail a span { position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#111;color:#fff;border-radius:4px;padding:5px 8px;font-size:10px;opacity:0;pointer-events:none;transition:.2s }
+        .collection-rail a:hover span,.collection-rail a:focus span { opacity:1 }
+        .back-top { position:fixed;right:18px;bottom:82px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#171717;color:white;text-decoration:none;z-index:95;box-shadow:0 6px 18px #0003;transition:.2s }
+        .back-top:hover { background:var(--gold);transform:translateY(-3px) }
+        .recommendation-section { max-width:1400px;margin:0 auto;padding:25px 5% 90px }
+        .recommendation-heading { display:flex;align-items:end;justify-content:space-between;gap:24px;border-bottom:1px solid #dedbd4;padding-bottom:20px;margin-bottom:28px }
+        .recommendation-kicker { color:var(--gold);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:9px }
+        .recommendation-heading h2 { font-size:clamp(25px,3.5vw,42px);font-weight:400;line-height:1.1 }
+        .recommendation-heading p { max-width:420px;color:#777;font-size:12px;line-height:1.7 }
+        .recommendation-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px }
+        .recommendation-card { color:inherit;text-decoration:none;display:block;position:relative;background:#f0eee9;overflow:hidden }
+        .recommendation-photo { position:relative;aspect-ratio:4/5;overflow:hidden;background:#e9e7e2 }
+        .recommendation-photo img { width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.88);transition:transform .6s,filter .4s }
+        .recommendation-card:hover .recommendation-photo img { transform:scale(1.045);filter:saturate(1.08) }
+        .recommendation-rank { position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;background:#E8E8E8;color:#191919;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:16px }
+        .recommendation-tag { position:absolute;right:12px;top:14px;padding:7px 10px;background:#171717d9;color:#fff;font-size:9px;letter-spacing:1.4px;text-transform:uppercase }
+        .recommendation-info { padding:15px 3px 4px;display:flex;justify-content:space-between;gap:12px;align-items:start }
+        .recommendation-info small { display:block;color:#B89B5E;font-size:9px;text-transform:uppercase;letter-spacing:2px;margin-bottom:7px }
+        .recommendation-info h3 { font-family:'Playfair Display',serif;font-size:19px;font-weight:400;line-height:1.25 }
+        .recommendation-info strong { white-space:nowrap;font-size:13px;margin-top:3px }
+        .rail-note { position:fixed;right:76px;bottom:87px;font-size:10px;color:#777;background:#fff;padding:8px 10px;border-radius:20px;box-shadow:0 4px 16px #0001 }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 1024px) {
+            .hero-title { font-size: 8vw; }
+            .art-card:nth-child(4n+1), .art-card:nth-child(4n+4) { grid-column: span 6; }
+            .art-card:nth-child(4n+2), .art-card:nth-child(4n+3) { grid-column: span 6; margin-top: 80px; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .menu-toggle { display:block;margin-left:auto }
+            header.menu-open .nav-links { display:flex;position:absolute;top:74px;left:4%;right:4%;background:#fff;padding:18px;box-shadow:0 12px 28px #0002;border-radius:10px;flex-direction:column;gap:16px }
+            header.menu-open .nav-links a { font-size:12px }
+            .cart-btn { margin-left:10px }
+            .elegant-filter { gap: 20px; padding: 20px 5%; }
+            .art-card:nth-child(n) { grid-column: span 12; margin-top: 0; margin-bottom: 60px; }
+            .recommendation-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
+            .recommendation-heading { align-items:start;flex-direction:column;gap:10px }
+            .collection-rail { display:none }
+            .rail-note { display:none }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body id="top">
+
+    <header>
+        <a href="/home" class="logo">H-MENSWEAR</a>
+        <ul class="nav-links">
+            <li><a href="/home">Trang chủ</a></li>
+            <li><a href="/collections" class="active">Bộ Sưu Tập</a></li>
+            <li><a href="/vouchers">Ưu đãi</a></li>
+            <li><a href="/products">Sản Phẩm</a></li>
+            <li><a href="/contact">Liên hệ</a></li>
+            <li><a href="/profile">Tài khoản</a></li>
+        </ul>
+        <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" onclick="toggleCollectionMenu()"><i class="fa-solid fa-bars"></i></button>
+        <a href="/cart" title="Giỏ hàng" class="cart-btn"><i class="fa-solid fa-bag-shopping"></i></a>
+    </header>
+
+    <nav class="collection-rail" aria-label="Đi nhanh đến phần"><a href="#top"><span>Đầu trang</span></a><a href="#filters"><span>Bộ lọc</span></a>{% if suggested_products %}<a href="#recommendations"><span>Gợi ý riêng</span></a>{% endif %}<a href="#all-products"><span>Tất cả sản phẩm</span></a></nav>
+    <a class="back-top" href="#top" aria-label="Quay lại đầu trang" title="Quay lại đầu trang"><i class="fa-solid fa-arrow-up"></i></a>
+    <span class="rail-note">Lướt nhanh bộ sưu tập</span>
+
+    <div class="hero-section" id="collection-intro">
+        <h1 class="hero-title serif-text">The Collection</h1>
+        <p class="hero-subtitle">Định Hình Phong Cách. Nâng Tầm Đẳng Cấp.</p>
+    </div>
+
+    <div class="elegant-filter" id="filters">
+        <a href="?brand={{ curr_brand or '' }}&sort={{ curr_sort }}" class="filter-link {% if not curr_cat %}active{% endif %}">Toàn bộ</a>
+        
+        {% for c in categories %}
+        <a href="?category={{ c.id }}&brand={{ curr_brand or '' }}&sort={{ curr_sort }}" class="filter-link {% if curr_cat|int == c.id %}active{% endif %}">{{ c.ten_loai }}</a>
+        {% endfor %}
+
+        <span style="color: #ccc;">|</span>
+
+        <select class="sort-dropdown" onchange="window.location.href=this.value">
+            <option value="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort=personalized" {% if curr_sort not in ('newest','price_asc','price_desc') %}selected{% endif %}>SẮP XẾP: PHÙ HỢP VỚI BẠN</option>
+            <option value="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort=newest" {% if curr_sort == 'newest' %}selected{% endif %}>SẮP XẾP: MỚI NHẤT</option>
+            <option value="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort=price_asc" {% if curr_sort == 'price_asc' %}selected{% endif %}>SẮP XẾP: GIÁ TĂNG DẦN</option>
+            <option value="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort=price_desc" {% if curr_sort == 'price_desc' %}selected{% endif %}>SẮP XẾP: GIÁ GIẢM DẦN</option>
+        </select>
+    </div>
+
+    <div class="editorial-grid" id="all-products">
+        {% for p in products %}
+        <a href="/product/{{ p.id }}" class="art-card">
+            <div class="img-wrapper">
+                <img src="{{ p.hinh_anh }}" alt="{{ p.ten_sp }}">
+                <button class="btn-quick-add" type="button" onclick="event.preventDefault(); window.location.href='/product/{{ p.id }}'">Chọn size</button>
+            </div>
+            <div class="art-info">
+                <div class="art-title-box">
+                    <span class="art-brand">{{ p.ten_nsx }}</span>
+                    <h2 class="art-name serif-text">{{ p.ten_sp }}</h2>
+                </div>
+                <div class="art-price">{{ "{:,.0f}".format(p.gia_ban) }}đ</div>
+            </div>
+        </a>
+        {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 100px 0;">
+            <p class="serif-text" style="font-size: 24px; color: var(--text-muted);">Khung hình đang trống.</p>
+            <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #aaa; margin-top: 10px;">Không tìm thấy tác phẩm nào phù hợp với tùy chọn của bạn.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if suggested_products %}
+    <section class="recommendation-section" id="recommendations">
+      <div class="recommendation-heading">
+        <div><div class="recommendation-kicker">Đề xuất theo phong cách của bạn</div><h2 class="serif-text">ĐƯỢC QUAN TÂM<br>& DỄ PHỐI ĐỒ</h2></div>
+        <p>Sản phẩm được chọn từ lượt xem, tìm kiếm, yêu thích và khả năng phối cùng danh mục bạn đang khám phá. Danh sách này bổ sung cho toàn bộ kho sản phẩm phía dưới.</p>
+      </div>
+      <div class="recommendation-grid">
+      {% for p in suggested_products %}<a href="/product/{{ p.id }}" class="recommendation-card"><div class="recommendation-photo"><img src="{{ p.hinh_anh or 'https://images.pexels.com/photos/5746100/pexels-photo-5746100.jpeg?auto=compress&cs=tinysrgb&w=900' }}" alt="{{ p.ten_sp }}" loading="lazy"><span class="recommendation-rank">0{{ loop.index }}</span><span class="recommendation-tag">Gợi ý cho bạn</span></div><div class="recommendation-info"><div><small>{{ p.ten_nsx or 'H-Menswear' }}</small><h3>{{ p.ten_sp }}</h3></div><strong>{{ "{:,.0f}".format(p.gia_ban) }}đ</strong></div></a>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if total_pages > 1 %}
+    <div class="pagination" id="pagination">
+        {% if current_page > 1 %}
+            <a href="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort={{ curr_sort }}&page={{ current_page - 1 }}" class="btn-page"><i class="fa-solid fa-angle-left"></i></a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            <a href="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort={{ curr_sort }}&page={{ p }}" class="btn-page {% if p == current_page %}active{% endif %}">{{ p }}</a>
+        {% endfor %}
+
+        {% if current_page < total_pages %}
+            <a href="?category={{ curr_cat or '' }}&brand={{ curr_brand or '' }}&sort={{ curr_sort }}&page={{ current_page + 1 }}" class="btn-page"><i class="fa-solid fa-angle-right"></i></a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <script>
+      function toggleCollectionMenu() {
+        const header = document.querySelector('header');
+        const button = document.querySelector('.menu-toggle');
+        const open = header.classList.toggle('menu-open');
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        button.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+      }
+    </script>
+
+{% include 'user/chat_widget.html' %}
+</body>
+</html>

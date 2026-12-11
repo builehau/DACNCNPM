@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký | H-Menswear</title>
+    
+    <style>
+        :root {
+            --gold: #B89B5E;
+            --black: #222222;
+            --white: #FFFFFF;
+            --smoke: #F5F7F8;
+            --gray: #777777;
+            --border: #E5E5E5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--smoke);
+            color: var(--black);
+        }
+        
+        .register-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .register-container {
+            background: var(--white);
+            width: 100%;
+            max-width: 450px;
+            padding: 50px 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        }
+
+        .logo-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo-header a {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--black);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .register-header p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .form-group { margin-bottom: 25px; }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--black);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            outline: none;
+            transition: 0.3s;
+            background: transparent;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .form-group input::placeholder {
+            color: #bbb;
+            font-weight: 400;
+        }
+
+        .form-group input:focus {
+            border-bottom-color: var(--gold);
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 16px;
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            font-weight: 600;
+            letter-spacing: 2px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.4s;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-register:hover {
+            background: var(--gold);
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .register-footer a {
+            color: var(--black);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .register-footer a:hover {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+
+        @media (max-width: 500px) {
+            .register-page { padding: 18px 14px; }
+            .register-container { padding: 34px 24px; }
+            .logo-header a { font-size: 27px; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <main class="register-page">
+        <div class="register-container">
+            <div class="logo-header">
+                <a href="/home">H-MENSWEAR</a>
+            </div>
+            <div class="register-header">
+                <p>Tạo tài khoản khách hàng mới</p>
+            </div>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+                <div style="color:#080808; margin-bottom:15px;">
+      {% for msg in messages %}
+        <p>{{ msg }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form action="/register" method="POST">
+                <div class="form-group">
+                    <label for="fullname">Họ và tên</label>
+                    <input id="fullname" type="text" name="fullname" maxlength="100" autocomplete="name" placeholder="Vd: Nguyễn Văn A" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" maxlength="254" autocomplete="email" placeholder="email@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input id="password" type="password" name="password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Xác nhận mật khẩu</label>
+                    <input id="confirm_password" type="password" name="confirm_password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required>
+                </div>
+
+                <button type="submit" class="btn-register">ĐĂNG KÝ NGAY</button>
+                
+            </form>
+
+            <div class="register-footer">
+                <p>Đã có tài khoản? <a href="/login">Đăng nhập tại đây</a></p>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

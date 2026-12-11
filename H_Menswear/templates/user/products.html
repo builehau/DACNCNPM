@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản Phẩm | H-Menswear</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #B89B5E; --black: #111111; --white: #FFFFFF;
+            --smoke: #F4F5F7; --gray: #666666; --border: #EAEAEA;
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--black); background: var(--smoke); overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* HEADER */
+        #main-header {
+            height: 80px; display: flex; align-items: center;
+            background: rgba(255, 255, 255, 0.02); 
+            backdrop-filter: blur(15px); 
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            transition: transform 0.5s ease-in-out, background 0.5s ease;
+        }
+        
+        #main-header.scrolled {
+            background: rgba(255, 255, 255, 0.25); 
+            box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+        }
+        
+        .header-hidden { transform: translateY(-100%); }
+
+        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 5%; height: 100%; }
+        .logo a { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; letter-spacing: 2px; color: var(--black); transition: 0.3s; }
+        .desktop-nav { flex: 1; display: flex; justify-content: center; }
+        .nav-links { display: flex; gap: 35px; }
+        .nav-links a { font-size: 13px; font-weight: 600; letter-spacing: 1px; transition: var(--transition); text-transform: uppercase; font-family: 'Playfair Display', serif;}
+        .nav-links a:hover { color: var(--gold); }
+        .header-icons { display: flex; gap: 25px; font-size: 20px; align-items: center; justify-content: flex-end; min-width: 150px;}
+        .header-icons i { cursor: pointer; transition: 0.3s; color: var(--black); }
+        .header-icons i:hover { color: var(--gold); }
+
+        /* ASIDE MENU */
+        .side-menu { position: fixed; inset: 0; z-index: 2000; visibility: hidden; }
+        .side-menu.active { visibility: visible; }
+        .side-menu-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); opacity: 0; transition: 0.4s; }
+        .side-menu.active .side-menu-overlay { opacity: 1; }
+        .side-menu-content { position: absolute; right: -400px; top: 0; width: 100%; max-width: 400px; height: 100%; background: var(--white); padding: 50px 40px; transition: right 0.5s cubic-bezier(0.2, 1, 0.3, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .side-menu.active .side-menu-content { right: 0; }
+        .side-menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .side-menu-header h3 { font-family: 'Playfair Display', serif; letter-spacing: 2px; }
+        .side-menu-links { list-style: none; flex: 1; }
+        .side-menu-links li { margin-bottom: 25px; }
+        .side-menu-links a { font-size: 18px; font-family: 'Playfair Display', serif; font-weight: bold; transition: 0.3s; }
+        .side-menu-links a:hover { color: var(--gold); padding-left: 10px; }
+
+        /* PAGE LAYOUT */
+        .shop-container { max-width: 1440px; margin: 95px auto 100px; padding: 0 5%; display: grid; grid-template-columns: 260px 1fr; gap: 45px; align-items: start; }
+
+        /* SIDEBAR LỌC */
+        .filter-sidebar { background: transparent; }
+        .filter-group { margin-bottom: 35px; }
+        .filter-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; margin:0; letter-spacing: 2px; text-transform: uppercase; color: var(--black);}
+        .filter-heading-row { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px; }
+        .filter-actions { display:flex;align-items:center;gap:5px; }
+        .filter-actions a,.filter-actions button { display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:5px 7px;border:1px solid #E8E8E8;background:#fff;color:#B89B5E;font-size:10px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap; }
+        .filter-actions a:hover,.filter-actions button:hover { background:#B89B5E;color:#fff;border-color:#B89B5E; }
+        .filter-actions .icon-only { width:34px;padding:5px; }
+        .filter-actions.bottom-actions { margin-top:10px;padding-top:18px;border-top:1px solid #E8E8E8; }
+        
+        .sidebar-search { display: flex; align-items: center; border-bottom: 1px solid #ccc; padding: 10px 0; }
+        .sidebar-search input { border: none; background: transparent; outline: none; width: 100%; font-family: inherit; font-size: 13px; }
+        .sidebar-search button { border: none; background: transparent; cursor: pointer; color: var(--black); font-size: 14px; }
+        
+        .sidebar-sort { width: 100%; padding: 12px 10px; border: 1px solid #ccc; font-family: inherit; outline: none; cursor: pointer; font-size: 13px; background: transparent; color: var(--black); }
+
+        .filter-list li { margin-bottom: 15px; font-size: 13px; display: flex; justify-content: space-between; color: var(--gray); }
+        .filter-list label { cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 10px; }
+        .filter-list label:hover { color: var(--gold); }
+        .filter-list input[type="radio"] { accent-color: var(--black); transform: scale(1.1); }
+        .count-badge { font-size: 11px; color: #999; }
+
+        /* PRODUCT GRID */
+        .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; }
+        .product-card { background: transparent; transition: var(--transition); }
+        .filter-sidebar { position:sticky;top:96px;max-height:calc(100vh - 112px);overflow-y:auto;scrollbar-width:thin; }
+        .product-info a { display:block; }
+        @media(max-width:1024px) { .filter-sidebar { position:static;max-height:none;overflow:visible; } }
+        
+        .product-img { position: relative; height: 400px; background: #e9ecef; overflow: hidden; border-radius: 12px;}
+        .product-favorite {position:absolute;top:12px;right:12px;z-index:3;width:39px;height:39px;display:grid;place-items:center;border:0;border-radius:50%;background:#080808E8;color:#fff;box-shadow:0 4px 16px #0002;cursor:pointer;font-size:16px;transition:.2s}
+        .product-favorite:hover {background:#B89B5E;color:#fff;transform:scale(1.05)}
+        .product-favorite.active,.product-favorite.active:hover {background:#fff;color:#B89B5E;transform:scale(1.05)}
+        .product-favorite.active i {color:#B89B5E}
+        .product-img img { width: 100%; height: 100%; object-fit: cover; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .product-hover {
+            position: absolute; 
+            top: 50%; left: 50%; 
+            transform: translate(-50%, -50%) scale(0.9);
+            opacity: 0; visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 70%;
+        }
+
+        .btn-view-detail {
+            display: block; width: 100%; padding: 16px;
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(8px); 
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: var(--white);
+            cursor: pointer; font-weight: 700;
+            text-align: center; font-size: 12px; letter-spacing: 2px;
+            transition: 0.3s; border-radius: 2px;
+        }
+        
+        .btn-view-detail:hover { background: var(--gold); color: var(--white); border-color: var(--gold); }
+
+        .product-card:hover .product-img img { transform: scale(1.1); filter: brightness(0.4) blur(10px); }
+        .product-card:hover .product-hover { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+
+        .product-info { padding: 13px 3px 18px; text-align: left; }
+        .product-brand {display:block;color:#B89B5E;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+        .product-info h3 { color:#080808;font-size: 14px; font-weight: 700; margin-bottom: 8px; text-transform: capitalize; transition: 0.3s; letter-spacing: 0.1px;min-height:38px;line-height:1.4}
+        .product-info h3:hover { color: var(--gold); }
+        .product-price { color: #B89B5E; font-weight: 800; font-size: 15px; margin-bottom: 5px; }
+
+        /* CẢNH BÁO TỒN KHO THẤP */
+        .stock-warning { font-size: 12px; color: #B89B5E; font-weight: 600; display: inline-block; padding: 2px 8px; background: #F5F5F5; border-radius: 4px; margin-top: 5px;}
+        .stock-out { font-size: 12px; color: #080808; font-weight: 600; display: inline-block; padding: 2px 8px; background: #F5F5F5; border-radius: 4px; margin-top: 5px;}
+
+        /* PAGINATION */
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 50px; }
+        .page-item { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #ddd; color: var(--black); font-weight: 600; transition: 0.3s; cursor: pointer; background: transparent; border-radius: 50%; font-size: 14px;}
+        .page-item:hover, .page-item.active { background: #B89B5E; color: #FFFFFF; border-color: #B89B5E; }
+
+        @media (max-width: 1024px) { 
+            .shop-container { grid-template-columns: 1fr; } 
+            .product-grid { grid-template-columns: repeat(3, 1fr); } 
+            .desktop-nav { display: none; }
+        }
+        @media (max-width: 768px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 500px) { .product-grid { grid-template-columns: 1fr; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="header-content">
+            <div class="logo"><a href="/home">H-MENSWEAR</a></div>
+            <nav class="desktop-nav">
+                <ul class="nav-links">
+                    {% for c in categories[:4] %}<li><a href="/products?category={{ c.id }}">{{ c.ten_loai }}</a></li>{% endfor %}
+                    <li><a href="/collections">Bộ sưu tập</a></li>
+                    <li><a href="/vouchers">Ưu đãi</a></li>
+                    <li><a href="/contact">Liên Hệ</a></li>
+                </ul>
+            </nav>
+            <div class="header-icons">
+                <a href="/cart"><i class="fa-solid fa-bag-shopping"></i></a>
+                {% if session.get('customer_id') %}
+                    <a href="/profile"><i class="fa-regular fa-user"></i></a>
+                {% else %}
+                    <a href="/login"><i class="fa-regular fa-user"></i></a>
+                {% endif %}
+                <i class="fa-solid fa-bars" onclick="toggleMenu()"></i> 
+            </div>
+        </div>
+    </header>
+
+    <div id="side-menu" class="side-menu">
+        <div class="side-menu-overlay" onclick="toggleMenu()"></div>
+        <div class="side-menu-content">
+            <div class="side-menu-header">
+                <h3>DANH MỤC</h3>
+                <i class="fa-solid fa-xmark" style="font-size: 24px; cursor: pointer; color: var(--black);" onclick="toggleMenu()"></i>
+            </div>
+            <ul class="side-menu-links">
+                <li><a href="/home">Trang Chủ</a></li>
+                <li><a href="/contact">Liên Hệ</a></li>
+                <li><a href="/products">Tất Cả Sản Phẩm</a></li>
+                {% for c in categories %}<li><a href="/products?category={{ c.id }}">{{ c.ten_loai }}</a></li>{% endfor %}
+                <li><a href="/collections">Bộ Sưu Tập</a></li>
+                <li><a href="/vouchers">Ưu Đãi</a></li>
+                <li><a href="/favorites">Yêu Thích</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <form action="/products" method="GET" id="filter-form">
+        <div class="shop-container">
+            
+            <aside class="filter-sidebar">
+                <div class="filter-group">
+                    <div class="filter-heading-row">
+                        <h4 class="filter-title">TÌM KIẾM</h4>
+                        <div class="filter-actions" aria-label="Thao tác nhanh">
+                            <a class="icon-only" href="/products" aria-label="Xóa bộ lọc" title="XÓA BỘ LỌC"><i class="fa-solid fa-filter-circle-xmark"></i></a>
+                            <button class="icon-only" type="button" onclick="window.location.reload()" aria-label="Tải lại" title="TẢI LẠI"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="sidebar-search">
+                        <input type="text" name="search" placeholder="Nhập tên sản phẩm..." value="{{ search }}">
+                        <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">SẮP XẾP</h4>
+                    <select name="sort" class="sidebar-sort" onchange="this.form.submit()">
+                        <option value="default" {% if sort_by == 'default' %}selected{% endif %}>Mặc định</option>
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Mới nhất</option>
+                        <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Giá: Thấp đến Cao</option>
+                        <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Giá: Cao đến Thấp</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">DANH MỤC</h4>
+                    <ul class="filter-list">
+                        <li>
+                            <label><input type="radio" name="category" value="" onchange="this.form.submit()" {% if not category_id %}checked{% endif %}> Tất cả sản phẩm</label>
+                        </li>
+                        {% for cat in categories %}
+                        <li>
+                            <label><input type="radio" name="category" value="{{ cat.id }}" onchange="this.form.submit()" {% if category_id == cat.id %}checked{% endif %}> {{ cat.ten_loai }}</label>
+                            <span class="count-badge">({{ cat.count }})</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">THƯƠNG HIỆU</h4>
+                    <ul class="filter-list">
+                        <li>
+                            <label><input type="radio" name="brand" value="" onchange="this.form.submit()" {% if not brand_id %}checked{% endif %}> Tất cả</label>
+                        </li>
+                        {% for b in brands %}
+                        <li>
+                            <label><input type="radio" name="brand" value="{{ b.id }}" onchange="this.form.submit()" {% if brand_id == b.id %}checked{% endif %}> {{ b.ten_nsx }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="filter-group">
+                    <h4 class="filter-title">MÀU SẮC</h4>
+                    <ul class="filter-list">
+                        <li>
+                            <label><input type="radio" name="color" value="" onchange="this.form.submit()" {% if not color %}checked{% endif %}> Tất cả</label>
+                        </li>
+                        {% for c in colors %}
+                        <li>
+                            <label><input type="radio" name="color" value="{{ c }}" onchange="this.form.submit()" {% if color == c %}checked{% endif %}> {{ c }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="filter-actions bottom-actions" aria-label="Thao tác bộ lọc cuối menu">
+                    <a href="/products"><i class="fa-solid fa-filter-circle-xmark"></i> XÓA BỘ LỌC</a>
+                    <button type="button" onclick="window.location.reload()"><i class="fa-solid fa-rotate-right"></i> TẢI LẠI</button>
+                </div>
+
+            </aside>
+
+            <main class="shop-content">
+                <div class="product-grid">
+                    {% if products %}
+                        {% for p in products %}
+                        <div class="product-card">
+                            <div class="product-img">
+                                <button class="product-favorite {% if p.id in favorite_ids %}active{% endif %}" type="button" data-favorite="{{ '1' if p.id in favorite_ids else '0' }}" aria-label="{% if p.id in favorite_ids %}Bỏ yêu thích{% else %}Thêm yêu thích{% endif %}" onclick="toggleProductFavorite(this, {{ p.id }})"><i class="fa-{% if p.id in favorite_ids %}solid{% else %}regular{% endif %} fa-heart"></i></button>
+                                <a href="/product/{{ p.id }}">
+                                    <img src="{{ p.hinh_anh if p.hinh_anh else 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=400' }}" alt="{{ p.ten_sp }}">
+                                </a>
+                                <div class="product-hover">
+                                    <a href="/product/{{ p.id }}" class="btn-view-detail">XEM CHI TIẾT</a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/{{ p.id }}">
+                                    <small class="product-brand">{{ p.ten_nsx or 'H-Menswear' }}</small>
+                                    <h3>{{ p.ten_sp }}</h3>
+                                </a>
+                                <p class="product-price">{{ "{:,.0f}".format(p.gia_ban) }} VNĐ</p>
+                                
+                                {% if p.so_luong <= 0 %}
+                                    <span class="stock-out">Hết hàng</span>
+                                {% elif p.so_luong < 10 %}
+                                    <span class="stock-warning"><i class="fa-solid fa-fire"></i> Chỉ còn {{ p.so_luong }} SP</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 50px 0;">
+                            <i class="fa-solid fa-box-open" style="font-size: 40px; color: #ccc; margin-bottom: 20px;"></i>
+                            <p style="color: var(--gray);">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if total_pages > 1 %}
+                <div class="pagination">
+                    {% if current_page > 1 %}
+                        <button type="submit" name="page" value="{{ current_page - 1 }}" class="page-item"><i class="fa-solid fa-chevron-left"></i></button>
+                    {% endif %}
+
+                    {% for p_num in range(1, total_pages + 1) %}
+                        <button type="submit" name="page" value="{{ p_num }}" class="page-item {% if p_num == current_page %}active{% endif %}">{{ p_num }}</button>
+                    {% endfor %}
+
+                    {% if current_page < total_pages %}
+                        <button type="submit" name="page" value="{{ current_page + 1 }}" class="page-item"><i class="fa-solid fa-chevron-right"></i></button>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </main>
+        </div>
+    </form>
+
+    <script>
+        async function toggleProductFavorite(button, productId) {
+            if (!{{ 'true' if session.get('customer_id') or session.get('user_id') else 'false' }}) {
+                window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search); return;
+            }
+            const isFavorite = button.dataset.favorite === '1';
+            const response = await fetch('/api/favorite/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:productId,action:isFavorite?'remove':'add'})});
+            const data = await response.json();
+            if (!response.ok || data.status !== 'success') { alert(data.message || 'Chưa thể cập nhật danh sách yêu thích.'); return; }
+            button.dataset.favorite = isFavorite ? '0' : '1'; button.classList.toggle('active',!isFavorite);
+            button.setAttribute('aria-label',isFavorite?'Thêm yêu thích':'Bỏ yêu thích');
+            button.innerHTML = '<i class="fa-' + (isFavorite?'regular':'solid') + ' fa-heart"></i>';
+        }
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); }
+        
+        let lastScrollTop = 0;
+        const mainHeader = document.getElementById('main-header');
+
+        window.addEventListener('scroll', function() {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 50) {
+                mainHeader.classList.add('scrolled');
+            } else {
+                mainHeader.classList.remove('scrolled');
+            }
+
+            if (scrollTop > lastScrollTop && scrollTop > 150) {
+                mainHeader.classList.add('header-hidden');
+            } else {
+                mainHeader.classList.remove('header-hidden');
+            }
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; 
+        });
+    </script>
+{% include 'user/chat_widget.html' %}
+</body>
+</html>  

@@ -1,0 +1,8 @@
+{% if temporary_admin_pages %}
+    <div class="temporary-access-nav" aria-label="Trang được cấp quyền tạm thời">
+        <small><i class="fa-solid fa-clock"></i> QUYỀN TẠM THỜI</small>
+        {% for page in temporary_admin_pages %}
+        <a class="nav-item" href="{{ page.href }}" title="{{ page.label }} · quyền hết hạn {{ page.expires_at }}" aria-label="{{ page.label }} · quyền truy cập tạm thời"><i class="fa-solid {{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }} · tạm thời</span></a>
+        {% endfor %}
+    </div>
+{% endif %}

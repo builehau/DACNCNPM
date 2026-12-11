@@ -1,0 +1,50 @@
+/* Shared guardrails for storefront and admin layouts on narrow screens. */
+html { -webkit-text-size-adjust:100%; }
+body { min-width:320px; }
+img, video, canvas { max-width:100%; }
+input, select, textarea, button { max-width:100%; }
+table { max-width:100%; }
+
+@media (max-width: 900px) {
+    .container { padding-left:20px !important; padding-right:20px !important; }
+    .cart-wrapper, .checkout-wrapper, .profile-wrapper { grid-template-columns:1fr !important; gap:22px !important; }
+    .order-summary, .profile-wrapper .sidebar { position:static !important; }
+    .shop-container { grid-template-columns:1fr !important; gap:22px !important; }
+    .filter-sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .contact-container { width:calc(100% - 32px) !important; margin:28px auto !important; padding:28px 22px !important; }
+    .editorial-grid { grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:24px !important; }
+    .editorial-grid .art-card { grid-column:span 3 !important; }
+    .featured-grid, .product-grid, .upsell-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+
+    .admin-page .sidebar { width:70px !important; overflow-y:auto !important; }
+    .admin-page .sidebar .u-info, .admin-page .sidebar .nav-item span, .admin-page .sidebar .brand { display:none !important; }
+    .admin-page .sidebar .user-box { justify-content:center; padding:10px; margin:10px 6px; }
+    .admin-page .sidebar .nav-item { justify-content:center; padding:14px 0; }
+    .admin-page .main-content, .admin-page.menu-collapsed .main-content { margin-left:70px !important; width:calc(100% - 70px) !important; padding:18px !important; }
+    .kpi-grid, .dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .charts-row, .dashboard-row { grid-template-columns:1fr !important; }
+    .admin-page .main-content table { display:block; overflow-x:auto; white-space:nowrap; }
+    .admin-page .modal-content { width:min(850px,calc(100vw - 100px)) !important; }
+}
+
+@media (max-width: 560px) {
+    header { gap:10px; }
+    .featured-grid, .product-grid, .upsell-grid, .fav-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+    .voucher-grid, .filter-sidebar { grid-template-columns:1fr !important; }
+    .cart-item { grid-template-columns:70px minmax(0,1fr) !important; gap:12px !important; padding:18px 0 !important; }
+    .item-img { width:70px !important; height:92px !important; }
+    .item-total { grid-column:2; }
+    .editorial-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:14px !important; padding-left:4% !important; padding-right:4% !important; }
+    .editorial-grid .art-card { grid-column:span 1 !important; }
+    .contact-container { padding:22px 16px !important; }
+    .admin-page .main-content, .admin-page.menu-collapsed .main-content { padding:12px !important; }
+    .admin-page .top-navbar { padding:12px !important; flex-wrap:wrap; gap:10px; }
+    .kpi-grid, .dashboard-grid { grid-template-columns:1fr !important; gap:10px !important; }
+    .admin-page .card, .admin-page .chart-card { padding:16px !important; }
+    .admin-page .form-grid { grid-template-columns:1fr !important; }
+    .admin-page .form-group.full { grid-column:span 1 !important; }
+    .admin-page .modal-content { width:calc(100vw - 92px) !important; padding:18px !important; }
+    .admin-page .filter-bar { align-items:stretch !important; }
+    .admin-page .filter-bar input, .admin-page .filter-bar select { width:100% !important; }
+    .admin-page .action-buttons { flex-wrap:wrap; }
+}

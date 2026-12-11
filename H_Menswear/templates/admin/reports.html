@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <title>Thống Kê Vận Hành | H-Menswear Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #111; --gold: #B89B5E; --bg: #f4f7f6; --white: #fff; --border: #eee;
+            --sidebar-w: 260px; --sidebar-c: 80px; --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #101D33; --success: #27ae60; --info: #3498db;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* ================= 1. SIDEBAR THU GỌN VÀ PHÂN QUYỀN ================= */
+        .sidebar { width: var(--sidebar-w); background: var(--primary); color: white; height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; transition: var(--transition); z-index: 1000; }
+        body.menu-collapsed .sidebar { width: var(--sidebar-c); }
+        
+        .sidebar-header { min-height: 75px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .brand { font-weight: 700; color: var(--gold); white-space: nowrap; transition: 0.2s; font-size: 18px; letter-spacing: 1px;}
+        body.menu-collapsed .brand { display: none; }
+
+        .user-box { padding: 15px; margin: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; overflow: hidden; transition: var(--transition); border: 1px solid rgba(255,255,255,0.05); }
+        body.menu-collapsed .user-box { margin: 15px 10px; padding: 10px; justify-content: center; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), #B89B5E); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px;}
+        .u-info { white-space: nowrap; transition: 0.2s; }
+        .u-info p:first-child { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 4px;}
+        .u-info p:last-child { font-size: 10px; color: var(--gold); text-transform: uppercase; font-weight: 600;}
+        body.menu-collapsed .u-info { display: none; }
+
+        .nav-list { list-style: none; flex: 1; padding: 10px 0; }
+        .nav-item { display: flex; align-items: center; padding: 15px 28px; color: #a0a0a0; text-decoration: none; transition: var(--transition); border-left: 4px solid transparent; font-weight: 500;}
+        body.menu-collapsed .nav-item { justify-content: center; padding: 15px 0; border-left: none; }
+        .nav-item i { font-size: 18px; width: 25px; text-align: center; flex-shrink: 0; }
+        .nav-item span { margin-left: 15px; white-space: nowrap; transition: 0.2s;}
+        body.menu-collapsed .nav-item span { display: none; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255,255,255,0.05); border-left-color: var(--gold); }
+        .nav-item:hover i, .nav-item.active i { color: var(--gold); }
+
+        /* ================= 2. CONTENT AREA ================= */
+        .main-content { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); transition: var(--transition); padding: 30px; }
+        body.menu-collapsed .main-content { margin-left: var(--sidebar-c); width: calc(100% - var(--sidebar-c)); }
+
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);}
+        .menu-toggle { font-size: 22px; cursor: pointer; color: var(--primary); transition: 0.3s; padding: 5px;}
+        .menu-toggle:hover { color: var(--gold); }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border-left: 4px solid var(--primary); }
+        .kpi-card span { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; display: block;}
+        .kpi-card h2 { font-size: 24px; color: var(--primary); }
+
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); height: 100%; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #444; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f5f5f5; padding-bottom: 15px;}
+        
+        .chart-wrapper { position: relative; height: 300px; width: 100%; }
+
+        /* ================= 3. FEEDBACK TABLE & MODAL ================= */
+        .feedback-item { padding: 15px 0; border-bottom: 1px solid #f5f5f5; }
+        .feedback-item:last-child { border: none; }
+        .fb-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .fb-user { font-weight: 700; font-size: 13px; color: var(--primary);}
+        .fb-date { font-size: 11px; color: #aaa; }
+        .fb-content { font-size: 13px; color: #666; line-height: 1.5; margin-top: 5px;}
+        .btn-reply { background: var(--gold); color: white; border: none; padding: 6px 15px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-reply:hover { background: #B89B5E; }
+        .status-done { color: var(--success); font-weight: 700; font-size: 11px; display: inline-block; margin-top: 10px;}
+
+        /* Modal Phản hồi */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(3px);}
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
+        .modal-content h3 { margin-bottom: 15px; color: var(--primary); }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-family: 'Montserrat'; font-size: 13px; outline: none; resize: vertical; min-height: 100px; margin-bottom: 15px;}
+        .form-control:focus { border-color: var(--gold); }
+        .btn-cancel { background: #eee; color: #333; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-right: 10px;}
+    
+    .user-box {
+    cursor: pointer; /* Biến con trỏ thành hình bàn tay khi di chuột vào */
+}
+.user-box:hover {
+    background: rgba(255,255,255,0.1); /* Sáng lên một chút khi di chuột vào */
+}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body class="admin-page">
+
+    <aside class="sidebar" id="sidebar">
+      
+<div class="user-box" onclick="toggleSidebar()" title="Nhấn để Thu/Phóng Menu">
+            <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+            <div class="u-info">
+                <p>{{ session.get('employee_name', 'Quản trị viên') }}</p>
+                <p>{{ session.get('employee_role', 'Admin') }}</p>
+            </div>
+        </div>
+        {% include 'admin/_sidebar_nav.html' %}
+        <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: auto;">
+            <a href="/logout" class="nav-item" style="padding: 0; color: var(--danger);"><i class="fa-solid fa-power-off"></i> <span>Đăng Xuất</span></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-navbar">
+            <div style="display: flex; align-items: center; gap: 20px;">
+            
+                
+                <h2 style="font-weight: 700; color: var(--primary); font-size: 20px;">Thống Kê Vận Hành & Phản Hồi</h2>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="kpi-card" style="border-color: var(--gold);">
+                <span>Doanh thu thực tế</span>
+                <h2 class="money">{{ "{:,.0f}".format(revenue) }}đ</h2>
+            </div>
+            <div class="kpi-card" style="border-color: var(--info);">
+                <span>Số lượng khách</span>
+                <h2>{{ customers }}</h2>
+            </div>
+            <div class="kpi-card" style="border-color: var(--success);">
+                <span>Đơn hoàn tất</span>
+                <h2 style="color:var(--success)">{{ completion_rate }}%</h2>
+            </div>
+            <div class="kpi-card" style="border-color: var(--danger);">
+                <span>Phản hồi mới chờ xử lý</span>
+                <h2 style="color:var(--danger)">{{ pending_feedback_count }}</h2>
+            </div>
+            <div class="kpi-card" style="border-color: var(--danger);"><span>Đơn yêu cầu hủy</span><h2 style="color:var(--danger)">{{ pending_cancel }}</h2></div>
+            <div class="kpi-card" style="border-color: var(--gold);"><span>Đơn cần xử lý</span><h2>{{ needs_processing }}</h2></div>
+        </div>
+
+        <div class="charts-row">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-pie-chart" style="color:var(--info)"></i> Phân bổ trạng thái Đơn hàng</div>
+                <div class="chart-wrapper">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-user-check" style="color:var(--gold)"></i> Tiến độ nhân viên (Đơn xác nhận)</div>
+                <div class="chart-wrapper">
+                    <canvas id="empChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-row" style="grid-template-columns: 1.5fr 1fr;">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-comments" style="color:var(--info)"></i> Ý kiến & Phản hồi Khách hàng</div>
+                <div id="feedbackList" style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                    {% for fb in feedbacks %}
+                    <div class="feedback-item">
+                        <div class="fb-header">
+                            <span class="fb-user"><i class="fa-solid fa-user-circle" style="color:#ccc"></i> {{ fb.ten_kh }} <small style="font-weight: normal; color: #888;">({{ fb.email }})</small></span>
+                            <span class="fb-date">{{ fb.ngay_gui }}</span>
+                        </div>
+                        <p style="font-weight: 700; font-size: 12px; color: var(--gold);"><i class="fa-solid fa-tag"></i> Chủ đề: {{ fb.chu_de }}</p>
+                        <p class="fb-content">{{ fb.noi_dung }}</p>
+                        
+                        <div id="status-fb-{{ fb.id }}">
+                            {% if fb.trang_thai == 'Chờ xử lý' %}
+                            <button class="btn-reply" onclick="openReplyModal({{ fb.id }}, '{{ fb.email }}')"><i class="fa-solid fa-reply"></i> Soạn Trả lời</button>
+                            {% else %}
+                            <span class="status-done"><i class="fa-solid fa-check-circle"></i> Đã phản hồi khách hàng</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: #888; padding: 30px 0;">Không có phản hồi nào cần xử lý.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-server" style="color:var(--success)"></i> Tình trạng máy chủ</div>
+                <p style="font-size: 13px; color: #777; line-height: 1.6;">Báo cáo được tổng hợp trực tiếp từ dữ liệu đơn hàng, sản phẩm và phản hồi trong cơ sở dữ liệu của cửa hàng.</p>
+                <div style="margin-top: 30px; border-left: 3px solid var(--gold); padding-left: 15px;">
+                    <p style="font-size: 13px; font-weight: 700;">Lưu ý Admin:</p>
+                    <p style="font-size: 12px; color: #666; margin-top: 8px; line-height: 1.5;">Doanh thu thực tế chỉ tính các đơn đã có trạng thái thanh toán được xác nhận. Đơn hủy và đơn chờ thanh toán không được cộng vào khoản đã thu.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <h3>Soạn phản hồi khách hàng</h3>
+            <p id="replyToEmail" style="font-size: 12px; color: #666; margin-bottom: 15px; font-weight: 600;"></p>
+            
+            <textarea id="replyMessage" class="form-control" placeholder="Nhập nội dung bạn muốn phản hồi cho khách hàng..."></textarea>
+            
+            <div style="text-align: right; margin-top: 10px;">
+                <button onclick="closeModal()" class="btn-cancel">Đóng</button>
+                <button onclick="submitReply()" class="btn-reply" style="margin-top: 0; padding: 10px 20px; font-size: 13px;"><i class="fa-solid fa-paper-plane"></i> Gửi Phản Hồi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Logic Thu phóng Sidebar mượt mà
+        function toggleSidebar() {
+            document.body.classList.toggle('menu-collapsed');
+            localStorage.setItem('admin_sidebar_collapsed', document.body.classList.contains('menu-collapsed'));
+        }
+        if (localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+            document.body.classList.add('menu-collapsed');
+        }
+
+        // 2. Setup Chart.js (Đã có wrapper chống vỡ khung)
+        Chart.defaults.font.family = "'EB Garamond', serif";
+
+        const statusLabels = {{ order_status | map(attribute='trang_thai') | list | tojson if order_status else "[]" }};
+        const statusValues = {{ order_status | map(attribute='count') | list | tojson if order_status else "[]" }};
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: ['#27ae60', '#B89B5E', '#101D33', '#3498db'],
+                    borderWidth: 0
+                }]
+            },
+            options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
+        });
+
+        const empLabels = {{ emp_progress | map(attribute='ten_nv') | list | tojson if emp_progress else "[]" }};
+        const empValues = {{ emp_progress | map(attribute='count') | list | tojson if emp_progress else "[]" }};
+        new Chart(document.getElementById('empChart'), {
+            type: 'bar',
+            data: {
+                labels: empLabels,
+                datasets: [{
+                    label: 'Số đơn xác nhận',
+                    data: empValues,
+                    backgroundColor: '#B89B5E',
+                    borderRadius: 4
+                }]
+            },
+            options: { maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+        });
+
+        // 3. Logic Trả lời Phản hồi (Mở Modal & Gửi API)
+        let currentFeedbackId = null;
+
+        function openReplyModal(id, email) {
+            currentFeedbackId = id;
+            document.getElementById('replyToEmail').textContent = 'Email liên hệ: ' + email + ' · Phản hồi sẽ được lưu trong website và gửi thông báo đến tài khoản khách nếu đã đăng nhập khi gửi yêu cầu.';
+            document.getElementById('replyMessage').value = '';
+            document.getElementById('replyModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('replyModal').classList.remove('active');
+            currentFeedbackId = null;
+        }
+
+        function submitReply() {
+            const msg = document.getElementById('replyMessage').value.trim();
+            if(!msg) {
+                alert('Vui lòng soạn nội dung phản hồi!');
+                return;
+            }
+
+            // Gọi API backend (Đảm bảo backend có nhận tham số 'message' nếu bạn muốn lưu vào DB)
+            fetch('/admin/api/feedback/reply', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: currentFeedbackId, message: msg})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    // Cập nhật giao diện thành "Đã phản hồi"
+                    document.getElementById('status-fb-'+currentFeedbackId).innerHTML = '<span class="status-done"><i class="fa-solid fa-check-circle"></i> Đã phản hồi khách hàng</span>';
+                    closeModal();
+                } else {
+                    alert('Có lỗi xảy ra, vui lòng thử lại!');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

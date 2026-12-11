@@ -1,0 +1,16 @@
+# Ảnh sản phẩm tạm thời
+
+Đã gắn ảnh tham khảo cho đủ 60 sản phẩm trong `database/store.db`. Các ảnh đang dùng URL CDN của Pexels, được chọn theo nhóm áo phông, sơ mi, polo, áo khoác, quần ngắn và quần dài. Những ảnh này minh họa kiểu sản phẩm và phong cách; màu, đường may, họa tiết hoặc mẫu người mặc có thể khác SKU thật. Nên thay bằng ảnh do cửa hàng chụp trước khi bán chính thức để tránh khách hiểu nhầm chi tiết sản phẩm.
+
+Ảnh được tải trực tiếp từ máy chủ ảnh Pexels, không được chép vào gói mã nguồn. Nếu nhà cung cấp đổi URL hoặc ảnh bị gỡ, hãy thay URL trong cột `products.hinh_anh`.
+
+| Nhóm | Ảnh tham khảo Pexels |
+|---|---|
+| Áo phông | [5746100](https://images.pexels.com/photos/5746100/pexels-photo-5746100.jpeg), [37704838](https://images.pexels.com/photos/37704838/pexels-photo-37704838.jpeg), [5746087](https://images.pexels.com/photos/5746087/pexels-photo-5746087.jpeg), [34233605](https://images.pexels.com/photos/34233605/pexels-photo-34233605.jpeg) |
+| Sơ mi | [7621037](https://images.pexels.com/photos/7621037/pexels-photo-7621037.jpeg), [36764484](https://images.pexels.com/photos/36764484/pexels-photo-36764484.jpeg), [12088446](https://images.pexels.com/photos/12088446/pexels-photo-12088446.jpeg), [10782282](https://images.pexels.com/photos/10782282/pexels-photo-10782282.jpeg), [40507990](https://images.pexels.com/photos/40507990/pexels-photo-40507990.jpeg), [7172100](https://images.pexels.com/photos/7172100/pexels-photo-7172100.jpeg), [19645104](https://images.pexels.com/photos/19645104/pexels-photo-19645104.jpeg) |
+| Polo | [36701796](https://images.pexels.com/photos/36701796/pexels-photo-36701796.jpeg), [12183273](https://images.pexels.com/photos/12183273/pexels-photo-12183273.jpeg), [1861586](https://images.pexels.com/photos/1861586/pexels-photo-1861586.jpeg) |
+| Áo khoác | [20340057](https://images.pexels.com/photos/20340057/pexels-photo-20340057.jpeg), [40529613](https://images.pexels.com/photos/40529613/pexels-photo-40529613.jpeg), [26936524](https://images.pexels.com/photos/26936524/pexels-photo-26936524.jpeg), [19086792](https://images.pexels.com/photos/19086792/pexels-photo-19086792.jpeg), [5264914](https://images.pexels.com/photos/5264914/pexels-photo-5264914.jpeg), [5602404](https://images.pexels.com/photos/5602404/pexels-photo-5602404.jpeg) |
+| Quần ngắn | [29686541](https://images.pexels.com/photos/29686541/pexels-photo-29686541.jpeg), [12781719](https://images.pexels.com/photos/12781719/pexels-photo-12781719.jpeg) |
+| Quần dài | [14687238](https://images.pexels.com/photos/14687238/pexels-photo-14687238.jpeg), [31024945](https://images.pexels.com/photos/31024945/pexels-photo-31024945.jpeg), [27348142](https://images.pexels.com/photos/27348142/pexels-photo-27348142.jpeg), [27969061](https://images.pexels.com/photos/27969061/pexels-photo-27969061.jpeg), [15637836](https://images.pexels.com/photos/15637836/pexels-photo-15637836.jpeg), [16109950](https://images.pexels.com/photos/16109950/pexels-photo-16109950.jpeg), [15338665](https://images.pexels.com/photos/15338665/pexels-photo-15338665.jpeg), [15694151](https://images.pexels.com/photos/15694151/pexels-photo-15694151.jpeg) |
+
+Xem [điều khoản sử dụng ảnh Pexels](https://www.pexels.com/license/). Quyền dùng ảnh cụ thể vẫn phụ thuộc điều khoản hiện hành và nội dung trong từng ảnh.

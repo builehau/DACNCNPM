@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <title>Quản Lý Đơn Hàng | H-Menswear Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #111; --gold: #B89B5E; --bg: #f4f7f6; --white: #fff;
+            --sidebar-w: 260px; --sidebar-c: 80px; --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --success: #27ae60; --danger: #101D33; --info: #3498db; --warning: #B89B5E; --border: #eee;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* ================= SIDEBAR THU PHÓNG BẰNG USER BOX ================= */
+        .sidebar { width: var(--sidebar-w); background: var(--primary); color: white; height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; transition: var(--transition); z-index: 1000; overflow-y: auto;}
+        .sidebar::-webkit-scrollbar { display: none; }
+        .sidebar { -ms-overflow-style: none; scrollbar-width: none; }
+        body.menu-collapsed .sidebar { width: var(--sidebar-c); }
+        
+        .sidebar-header { min-height: 75px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .brand { font-weight: 700; color: var(--gold); white-space: nowrap; transition: 0.2s; font-size: 18px; letter-spacing: 1px;}
+        body.menu-collapsed .brand { display: none; }
+
+        /* USER BOX DÙNG LÀM NÚT TOGGLE MENU */
+        .user-box { padding: 15px; margin: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; overflow: hidden; transition: var(--transition); border: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .user-box:hover { background: rgba(255,255,255,0.1); border-color: var(--gold); }
+        body.menu-collapsed .user-box { margin: 15px 10px; padding: 10px; justify-content: center; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), #B89B5E); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 18px; }
+        .u-info { white-space: nowrap; transition: 0.2s; }
+        .u-info p:first-child { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 4px;}
+        .u-info p:last-child { font-size: 10px; color: var(--gold); text-transform: uppercase; font-weight: 600;}
+        body.menu-collapsed .u-info { display: none; }
+
+        /* MENU LIST & PHÂN QUYỀN */
+        .nav-list { list-style: none; flex: 1; padding: 10px 0; }
+        .nav-item { display: flex; align-items: center; padding: 15px 28px; color: #a0a0a0; text-decoration: none; transition: var(--transition); border-left: 4px solid transparent; font-weight: 500;}
+        body.menu-collapsed .nav-item { justify-content: center; padding: 15px 0; border-left: none; }
+        .nav-item i { font-size: 18px; width: 25px; text-align: center; flex-shrink: 0; }
+        .nav-item span { margin-left: 15px; white-space: nowrap; transition: 0.2s;}
+        body.menu-collapsed .nav-item span { display: none; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255,255,255,0.05); border-left-color: var(--gold); }
+        .nav-item:hover i, .nav-item.active i { color: var(--gold); }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); transition: var(--transition); padding: 30px; }
+        body.menu-collapsed .main-content { margin-left: var(--sidebar-c); width: calc(100% - var(--sidebar-c)); }
+
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);}
+        .export-btn { background: var(--success); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 13px;}
+        .export-btn:hover { background: #219653; }
+
+        /* QUICK STATUS TABS (Tính năng mới) */
+        .quick-tabs { display: flex; gap: 30px; border-bottom: 1px solid var(--border); margin-bottom: 20px; padding: 0 10px; }
+        .tab-item { text-decoration: none; color: #777; font-weight: 600; font-size: 14px; padding: 12px 5px; border-bottom: 3px solid transparent; transition: 0.3s; }
+        .tab-item:hover { color: var(--primary); }
+        .tab-item.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+        /* ADVANCED FILTER */
+        .filter-card { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end;}
+        .filter-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;}
+        .filter-group label { font-size: 11px; font-weight: 700; color: #666; text-transform: uppercase; }
+        .filter-group input, .filter-group select { padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; font-family: 'Montserrat'; font-size: 13px;}
+        .btn-filter { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.3s; height: 43px;}
+        .btn-filter:hover { background: var(--gold); }
+        .btn-clear { color: var(--danger); text-decoration: underline; font-size: 13px; font-weight: 600; margin-left: 10px;}
+
+        /* TABLE */
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); overflow: hidden; padding: 25px;}
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 15px; text-align: left; font-size: 11px; text-transform: uppercase; color: #888; border-bottom: 2px solid var(--border); }
+        td { padding: 18px 15px; font-size: 13px; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
+        tr:hover { background: #fdfdfd; }
+
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block;}
+        .bg-warning { background: #F5F5F5; color: #101D33; } /* Chờ xử lý */
+        .bg-info { background: #d1ecf1; color: #0c5460; } /* Đang giao */
+        .bg-success { background: #d4edda; color: #155724; } /* Đã thanh toán / Giao */
+        .bg-danger { background: #F5F5F5; color: #101D33; } /* Đã hủy */
+
+        .btn-view { padding: 8px 16px; background: #f0f0f0; color: var(--primary); border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; transition: 0.3s; border: 1px solid #ddd;}
+        .btn-view:hover { background: var(--primary); color: white; border-color: var(--primary);}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body class="admin-page">
+
+    <aside class="sidebar" id="sidebar">
+
+        
+        <div class="user-box" onclick="toggleSidebar()" title="Thu/Phóng Menu (Click)">
+            <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+            <div class="u-info">
+                <p>{{ session.get('employee_name', 'Quản trị viên') }}</p>
+                <p>{{ session.get('employee_role', 'Admin') }}</p>
+            </div>
+        </div>
+
+        {% include 'admin/_sidebar_nav.html' %}
+        
+        <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: auto;">
+            <a href="/logout" class="nav-item" style="padding:0; color:var(--danger);"><i class="fa-solid fa-power-off"></i> <span>Đăng Xuất</span></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-navbar">
+            <h2 style="font-weight: 700; color: var(--primary); font-size: 20px;">Danh Sách Đơn Hàng</h2>
+            <button class="export-btn" onclick="exportToCSV()"><i class="fa-solid fa-file-csv"></i> Xuất File Đơn Hàng</button>
+        </div>
+
+        <div class="quick-tabs">
+            <a href="/admin/orders" class="tab-item {% if not status and period != 'week' %}active{% endif %}">Tất cả</a>
+            <a href="/admin/orders?period=week" class="tab-item {% if period == 'week' %}active{% endif %}">Đơn tuần này</a>
+            <a href="/admin/orders?status=Chờ thanh toán" class="tab-item {% if status == 'Chờ thanh toán' %}active{% endif %}">Chờ xử lý</a>
+            <a href="/admin/orders?status=Yêu cầu hủy" class="tab-item {% if status == 'Yêu cầu hủy' %}active{% endif %}">Yêu cầu hủy</a>
+            <a href="/admin/orders?status=Đã xác nhận" class="tab-item {% if status == 'Đã xác nhận' %}active{% endif %}">Đã xác nhận</a>
+            <a href="/admin/orders?status=Đã đóng gói" class="tab-item {% if status == 'Đã đóng gói' %}active{% endif %}">Đã đóng gói</a>
+            <a href="/admin/orders?status=Đang giao" class="tab-item {% if status == 'Đang giao' %}active{% endif %}">Đang giao</a>
+            <a href="/admin/orders?status=Đã thanh toán" class="tab-item {% if status == 'Đã thanh toán' %}active{% endif %}">Đã hoàn thành</a>
+            <a href="/admin/orders?status=Đã giao" class="tab-item {% if status == 'Đã giao' %}active{% endif %}">Đã giao</a>
+            <a href="/admin/orders?status=Đã hủy" class="tab-item {% if status == 'Đã hủy' %}active{% endif %}">Đã hủy</a>
+        </div>
+
+        <form class="filter-card" method="GET" action="/admin/orders">
+            <input type="hidden" name="status" value="{{ status }}">
+            {% if period %}<input type="hidden" name="period" value="{{ period }}">{% endif %}
+            <div class="filter-group" style="flex: 2;">
+                <label>Tìm kiếm</label>
+                <input type="text" name="search" placeholder="Mã đơn, Tên KH, SĐT..." value="{{ search }}">
+            </div>
+            
+            <div class="filter-group">
+                <label>Từ ngày</label>
+                <input type="date" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="filter-group">
+                <label>Đến ngày</label>
+                <input type="date" name="end_date" value="{{ end_date }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Tháng</label>
+                <select name="month">
+                    <option value="">-- Tất cả --</option>
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if month == m|string %}selected{% endif %}>Tháng {{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Năm</label>
+                <select name="year">
+                    <option value="">-- Tất cả --</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="btn-filter"><i class="fa-solid fa-filter"></i> Lọc</button>
+                <a href="/admin/orders" class="btn-clear">Xóa lọc</a>
+            </div>
+        </form>
+
+        <div class="card">
+            <table id="orderTable">
+                <thead>
+                    <tr>
+                        <th>Mã Đơn</th>
+                        <th>Thời gian đặt</th>
+                        <th>Khách Hàng</th>
+                        <th style="text-align: right;">Tổng Tiền</th>
+                        <th style="text-align: center;">Trạng Thái</th>
+                        <th style="text-align: right;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td style="color: var(--primary);"><strong>{{ order.ma_hd }}</strong></td>
+                        <td style="color: #666;">{{ order.ngay_lap }}</td>
+                        <td>
+                            <div style="font-weight: 600;">{{ order.ten_kh }}</div>
+                            <div style="color: #888; font-size: 12px; margin-top: 3px;"><i class="fa-solid fa-phone" style="font-size: 10px;"></i> {{ order.sdt }}</div>
+                        </td>
+                        <td class="money" style="font-weight: 700; color: var(--gold); text-align: right;">{{ "{:,.0f}".format(order.tong_tien) }}đ
+                            <small style="display:block;color:#777;font-weight:500;font-size:10px">{{ order.payment_status or 'Chưa thanh toán' }}</small>
+                            {% if order.deposit_amount|default(0) > 0 %}<small style="display:block;color:#777;font-weight:500;font-size:10px">Cọc {{ "{:,.0f}".format(order.deposit_paid_amount|default(0)) }}/{{ "{:,.0f}".format(order.deposit_amount) }}đ</small>{% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% set s = order.trang_thai %}
+                            <span class="badge {% if s in ['Đã thanh toán', 'Đã giao'] %}bg-success{% elif s in ['Đã hủy', 'Yêu cầu hủy'] %}bg-danger{% elif s == 'Đang giao' %}bg-info{% else %}bg-warning{% endif %}">
+                                {{ s }}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="/admin/order/{{ order.id }}" class="btn-view"><i class="fa-solid fa-eye"></i> Chi tiết</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px 0; color: #888;">Không tìm thấy đơn hàng nào phù hợp với điều kiện lọc.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // TOGGLE MENU MƯỢT MÀ
+        function toggleSidebar() {
+            document.body.classList.toggle('menu-collapsed');
+            localStorage.setItem('admin_sidebar_collapsed', document.body.classList.contains('menu-collapsed'));
+        }
+        if (localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+            document.body.classList.add('menu-collapsed');
+        }
+
+        // XUẤT FILE CSV
+        function exportToCSV() {
+            let table = document.getElementById("orderTable");
+            let rows = table.querySelectorAll("tr");
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            rows.forEach(function(row) {
+                let cols = row.querySelectorAll("td, th");
+                let rowData = [];
+                cols.forEach(function(col) {
+                    // Xóa khoảng trắng thừa và bỏ cột cuối (Thao tác)
+                    if(col.cellIndex !== 5) {
+                        let text = col.innerText.replace(/(\r\n|\n|\r)/gm, " ").trim();
+                        rowData.push('"' + text + '"'); 
+                    }
+                });
+                csvContent += rowData.join(",") + "\r\n";
+            });
+
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Danh_Sach_Don_Hang.csv");
+            document.body.appendChild(link);
+            link.click();
+        }
+    </script>
+</body>
+</html>

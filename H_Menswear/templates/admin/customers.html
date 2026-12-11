@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <title>Quản lý Khách hàng | H-Menswear Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #111; --gold: #B89B5E; --bg: #f4f7f6; --white: #fff; --border: #eee;
+            --sidebar-w: 260px; --sidebar-c: 80px; --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #101D33; --success: #27ae60; --info: #3498db; --warning: #B89B5E;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; color: var(--primary); }
+
+        /* ================= SIDEBAR THU PHÓNG BẰNG USER BOX ================= */
+        .sidebar { width: var(--sidebar-w); background: var(--primary); color: white; height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; transition: var(--transition); z-index: 1000; overflow-y: auto;}
+        .sidebar::-webkit-scrollbar { display: none; }
+        .sidebar { -ms-overflow-style: none; scrollbar-width: none; }
+        body.menu-collapsed .sidebar { width: var(--sidebar-c); }
+        
+        .sidebar-header { min-height: 75px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .brand { font-weight: 700; color: var(--gold); white-space: nowrap; transition: 0.2s; font-size: 18px; letter-spacing: 1px;}
+        body.menu-collapsed .brand { display: none; }
+
+        .user-box { padding: 15px; margin: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; overflow: hidden; transition: var(--transition); border: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .user-box:hover { background: rgba(255,255,255,0.1); border-color: var(--gold); }
+        body.menu-collapsed .user-box { margin: 15px 10px; padding: 10px; justify-content: center; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--gold), #B89B5E); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 18px; }
+        .u-info { white-space: nowrap; transition: 0.2s; }
+        .u-info p:first-child { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 4px;}
+        .u-info p:last-child { font-size: 10px; color: var(--gold); text-transform: uppercase; font-weight: 600;}
+        body.menu-collapsed .u-info { display: none; }
+
+        .nav-list { list-style: none; flex: 1; padding: 10px 0; }
+        .nav-item { display: flex; align-items: center; padding: 15px 28px; color: #a0a0a0; text-decoration: none; transition: var(--transition); border-left: 4px solid transparent; font-weight: 500;}
+        body.menu-collapsed .nav-item { justify-content: center; padding: 15px 0; border-left: none; }
+        .nav-item i { font-size: 18px; width: 25px; text-align: center; flex-shrink: 0; }
+        .nav-item span { margin-left: 15px; white-space: nowrap; transition: 0.2s;}
+        body.menu-collapsed .nav-item span { display: none; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255,255,255,0.05); border-left-color: var(--gold); }
+        .nav-item:hover i, .nav-item.active i { color: var(--gold); }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); transition: var(--transition); padding: 30px; }
+        body.menu-collapsed .main-content { margin-left: var(--sidebar-c); width: calc(100% - var(--sidebar-c)); }
+
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);}
+        .export-btn { background: var(--success); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 13px;}
+        .export-btn:hover { background: #219653; }
+
+        /* KPI TÓM TẮT KHÁCH HÀNG */
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .kpi-card { background: white; padding: 20px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--primary);}
+        .kpi-card div span { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; }
+        .kpi-card div h2 { font-size: 24px; color: var(--primary); margin-top: 5px; }
+        .kpi-icon { font-size: 30px; color: #eee; }
+
+        /* FILTER CARD */
+        .filter-card { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end;}
+        .filter-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 200px;}
+        .filter-group label { font-size: 11px; font-weight: 700; color: #666; text-transform: uppercase; }
+        .filter-group input, .filter-group select { padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; font-family: 'Montserrat'; font-size: 13px;}
+        .filter-group input:focus, .filter-group select:focus { border-color: var(--gold); }
+        .btn-filter { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.3s; height: 43px; display: flex; align-items: center; gap: 8px;}
+        .btn-filter:hover { background: var(--gold); }
+
+        /* TABLE */
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); overflow: hidden; padding: 25px;}
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 15px; text-align: left; font-size: 11px; text-transform: uppercase; color: #888; border-bottom: 2px solid var(--border); }
+        td { padding: 18px 15px; font-size: 13px; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
+        tr:hover { background: #fdfdfd; }
+
+        .rank-vip { color: #B89B5E; font-weight: 700; background: #FFFDF5; padding: 4px 10px; border-radius: 4px; border: 1px solid #F5E6B3; font-size: 11px;}
+        .rank-normal { color: #777; background: #f5f5f5; padding: 4px 10px; border-radius: 4px; font-weight: 600; font-size: 11px;}
+
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block;}
+        .status-active { background: #e8f5e9; color: var(--success); }
+        .status-locked { background: #F5F5F5; color: var(--danger); }
+
+        /* COPY BUTTONS & CONTACT LINKS */
+        .contact-info { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: #555;}
+        .copy-btn { border: none; background: #f0f0f0; color: #555; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 10px; }
+        .copy-btn:hover { background: var(--gold); color: white; }
+        .email-link { color: var(--info); text-decoration: none; transition: 0.2s; font-weight: 500;}
+        .email-link:hover { text-decoration: underline; color: #2980b9;}
+
+        .btn-action { border: none; background: transparent; cursor: pointer; font-size: 16px; transition: 0.3s; margin-right: 15px; }
+        .btn-view { color: var(--info); }
+        .btn-view:hover { color: #2980b9; transform: scale(1.1);}
+        .btn-lock { color: var(--danger); }
+        .btn-lock:hover { color: #101D33; transform: scale(1.1);}
+
+        /* MODAL LỊCH SỬ ĐƠN HÀNG */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(3px);}
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 800px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;}
+        .modal-header h3 { color: var(--primary); font-size: 18px;}
+        .btn-close-modal { background: #f0f0f0; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: #555; transition: 0.3s;}
+        .btn-close-modal:hover { background: var(--danger); color: white;}
+
+        /* Pagination */
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 25px; }
+        .btn-page { padding: 8px 15px; border: 1px solid #ddd; text-decoration: none; color: #555; border-radius: 6px; font-weight: 600; transition: 0.3s;}
+        .btn-page:hover { background: #f5f5f5; }
+        .btn-page.active { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body class="admin-page">
+
+    <aside class="sidebar" id="sidebar">
+        
+        <div class="user-box" onclick="toggleSidebar()" title="Thu/Phóng Menu (Click)">
+            <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+            <div class="u-info">
+                <p>{{ session.get('employee_name', 'Quản trị viên') }}</p>
+                <p>{{ session.get('employee_role', 'Admin') }}</p>
+            </div>
+        </div>
+
+        {% include 'admin/_sidebar_nav.html' %}
+        
+        <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: auto;">
+            <a href="/logout" class="nav-item" style="padding:0; color:var(--danger);"><i class="fa-solid fa-power-off"></i> <span>Đăng Xuất</span></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-navbar">
+            <h2 style="font-weight: 700; color: var(--primary); font-size: 20px;">Danh Sách Khách Hàng</h2>
+            <button class="export-btn" onclick="exportToCSV()"><i class="fa-solid fa-file-csv"></i> Xuất Data Khách Hàng</button>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card" style="border-left-color: var(--primary);">
+                <div>
+                    <span>Tổng số khách hàng (Hiển thị)</span>
+                    <h2>{{ customers|length }} <small style="font-size: 14px; font-weight: normal; color: #888;">người</small></h2>
+                </div>
+                <i class="fa-solid fa-users kpi-icon" style="color: rgba(17,17,17,0.1);"></i>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--gold);">
+                <div>
+                    <span>Khách hàng hạng VIP</span>
+                    <h2 style="color: var(--gold);">{{ customers|selectattr('loai_kh', 'equalto', 'VIP')|list|length }} <small style="font-size: 14px; font-weight: normal; color: #888;">người</small></h2>
+                </div>
+                <i class="fa-solid fa-crown kpi-icon" style="color: rgba(184, 155, 94, 0.2);"></i>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--danger);">
+                <div>
+                    <span>Tài khoản đang bị khóa</span>
+                    <h2 style="color: var(--danger);">{{ customers|selectattr('trang_thai', 'equalto', 'Bị khóa')|list|length }} <small style="font-size: 14px; font-weight: normal; color: #888;">tài khoản</small></h2>
+                </div>
+                <i class="fa-solid fa-user-lock kpi-icon" style="color: rgba(231, 76, 60, 0.1);"></i>
+            </div>
+        </div>
+
+        <form class="filter-card" method="GET" action="/admin/customers">
+            <div class="filter-group">
+                <label>Tìm kiếm khách hàng</label>
+                <input type="text" name="search" placeholder="Nhập tên, email hoặc SĐT..." value="{{ search }}">
+            </div>
+            <div class="filter-group">
+                <label>Hạng khách hàng</label>
+                <select name="loai_kh">
+                    <option value="">-- Tất cả các hạng --</option>
+                    <option value="VIP" {% if loai_kh == 'VIP' %}selected{% endif %}>VIP</option>
+                    <option value="Thường" {% if loai_kh == 'Thường' %}selected{% endif %}>Thường</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-filter"><i class="fa-solid fa-filter"></i> Lọc Dữ Liệu</button>
+            <a href="/admin/customers" style="font-size: 13px; color: var(--danger); text-decoration: underline; font-weight: 600;">Xóa lọc</a>
+        </form>
+
+        <div class="card">
+            <table id="customerTable">
+                <thead>
+                    <tr>
+                        <th>Mã KH</th>
+                        <th>Khách Hàng</th>
+                        <th>Thông Tin Liên Hệ</th>
+                        <th style="text-align: center;">Hạng & Điểm</th>
+                        <th style="text-align: right;">Tổng Chi Tiêu</th>
+                        <th style="text-align: center;">Trạng Thái</th>
+                        <th style="text-align: right;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in customers %}
+                    <tr>
+                        <td style="color: var(--primary);"><b>{{ c.ma_kh }}</b></td>
+                <td>
+                            <strong style="font-size: 14px;">{{ c.ten_kh }}</strong>
+                            
+                            {% if c.churn_warning %}
+                            <div style="margin-top: 5px;">
+                                <span style="background: #F5F5F5; color: #101D33; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; border: 1px solid #E8E8E8; display: inline-block;">
+                                    <i class="fa-solid fa-bell"></i> Nguy cơ rời bỏ ({{ c.days_inactive }} ngày chưa mua)
+                                </span>
+                            </div>
+                            {% endif %}
+                            
+                        </td>
+                        <td>
+                            <div class="contact-info">
+                                <i class="fa-solid fa-phone" style="font-size: 10px; width: 14px;"></i> {{ c.sdt }}
+                                <button class="copy-btn" onclick="copyText('{{ c.sdt }}')" title="Copy SĐT"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                            <div class="contact-info">
+                                <i class="fa-solid fa-envelope" style="font-size: 10px; width: 14px;"></i> <a href="mailto:{{ c.email }}" class="email-link">{{ c.email }}</a>
+                                <button class="copy-btn" onclick="copyText('{{ c.email }}')" title="Copy Email"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="{% if c.loai_kh == 'VIP' %}rank-vip{% else %}rank-normal{% endif %}">
+                                {% if c.loai_kh == 'VIP' %}<i class="fa-solid fa-crown" style="margin-right: 3px;"></i>{% endif %} {{ c.loai_kh }}
+                            </span>
+                            <div style="margin-top: 8px; font-size: 12px; color: var(--gold); font-weight: 700;">{{ c.diem_tich_luy }} điểm</div>
+                        </td>
+                        <td class="money" style="text-align: right; font-weight: 700;">{{ "{:,.0f}".format(c.tong_chi_tieu) }}đ</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge {% if c.trang_thai == 'Hoạt động' %}status-active{% else %}status-locked{% endif %}">
+                                {{ c.trang_thai }}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn-action btn-view" onclick="viewHistory({{ c.id }}, '{{ c.ten_kh }}')" title="Lịch sử mua hàng"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button class="btn-action btn-lock" onclick="toggleCust({{ c.id }}, '{{ c.trang_thai }}')" title="{% if c.trang_thai == 'Hoạt động' %}Khóa tài khoản{% else %}Mở khóa tài khoản{% endif %}">
+                                <i class="fa-solid {% if c.trang_thai == 'Hoạt động' %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" style="text-align: center; padding: 40px; color: #888;">Không tìm thấy dữ liệu khách hàng.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+{% if total_pages > 1 %}
+            <div class="pagination">
+                {% if current_page > 1 %}
+                    <a href="?search={{ search }}&loai_kh={{ loai_kh or '' }}&page={{ current_page - 1 }}" class="btn-page"><i class="fa-solid fa-chevron-left"></i></a>
+                {% endif %}
+
+                {% for p in range(1, total_pages + 1) %}
+                    <a href="?search={{ search }}&loai_kh={{ loai_kh or '' }}&page={{ p }}" class="btn-page {% if p == current_page %}active{% endif %}">{{ p }}</a>
+                {% endfor %}
+
+                {% if current_page < total_pages %}
+                    <a href="?search={{ search }}&loai_kh={{ loai_kh or '' }}&page={{ current_page + 1 }}" class="btn-page"><i class="fa-solid fa-chevron-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fa-solid fa-clock-rotate-left" style="color: var(--gold); margin-right: 8px;"></i> Lịch sử mua hàng</h3>
+                <button class="btn-close-modal" onclick="document.getElementById('orderModal').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="orderList">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // TOGGLE MENU
+        function toggleSidebar() {
+            document.body.classList.toggle('menu-collapsed');
+            localStorage.setItem('admin_sidebar_collapsed', document.body.classList.contains('menu-collapsed'));
+        }
+        if (localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+            document.body.classList.add('menu-collapsed');
+        }
+
+        // COPY THÔNG TIN
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Đã copy: " + text);
+            });
+        }
+
+        // KHÓA / MỞ KHÓA KHÁCH HÀNG
+        function toggleCust(id, currentStatus) {
+            const action = currentStatus === 'Hoạt động' ? 'KHÓA' : 'MỞ KHÓA';
+            if(!confirm(`Bạn có chắc chắn muốn ${action} tài khoản khách hàng này?`)) return;
+            
+            fetch('/admin/api/customer/toggle', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: id})
+            }).then(res => res.json()).then(data => location.reload());
+        }
+
+        // XEM LỊCH SỬ MUA HÀNG & RENDER GIAO DIỆN ĐẸP
+        function viewHistory(id, name) {
+            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-clock-rotate-left" style="color: var(--gold); margin-right: 8px;"></i> Lịch sử: ${name}`;
+            const container = document.getElementById('orderList');
+            container.innerHTML = "<div style='text-align:center; padding: 30px; color:#888;'><i class='fa-solid fa-spinner fa-spin fa-2x'></i><br>Đang tải dữ liệu...</div>";
+            document.getElementById('orderModal').classList.add('active');
+
+            fetch('/admin/api/customer/orders/' + id)
+            .then(res => res.json())
+            .then(res => {
+                if(res.data.length === 0) {
+                    container.innerHTML = "<div style='text-align:center; padding: 20px; color:#888;'>Khách hàng này chưa có đơn hàng nào.</div>";
+                    return;
+                }
+                
+                // Render bảng lịch sử đẹp mắt
+                let html = `
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding-bottom:10px; border-bottom:1px solid #eee; color:#888; font-size:11px;">Mã Đơn</th>
+                                <th style="text-align:left; padding-bottom:10px; border-bottom:1px solid #eee; color:#888; font-size:11px;">Ngày Lập</th>
+                                <th style="text-align:right; padding-bottom:10px; border-bottom:1px solid #eee; color:#888; font-size:11px;">Tổng Tiền</th>
+                                <th style="text-align:center; padding-bottom:10px; border-bottom:1px solid #eee; color:#888; font-size:11px;">Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                res.data.forEach(o => {
+                    // Logic màu sắc trạng thái
+                    let badgeClass = "background: #F5F5F5; color: #101D33;"; // Warning
+                    if (o.trang_thai === 'Đã thanh toán' || o.trang_thai === 'Đã giao') badgeClass = "background: #d4edda; color: #155724;"; // Success
+                    else if (o.trang_thai === 'Đã hủy' || o.trang_thai === 'Yêu cầu hủy') badgeClass = "background: #F5F5F5; color: #101D33;"; // Danger
+                    else if (o.trang_thai === 'Đang giao') badgeClass = "background: #d1ecf1; color: #0c5460;"; // Info
+
+                    html += `
+                        <tr>
+                            <td style="padding: 15px 0; border-bottom: 1px solid #f9f9f9; font-weight:600;">#${o.ma_hd}</td>
+                            <td style="padding: 15px 0; border-bottom: 1px solid #f9f9f9; color:#666; font-size:13px;">${o.ngay_lap}</td>
+                            <td style="padding: 15px 0; border-bottom: 1px solid #f9f9f9; text-align:right; font-weight:700; color:var(--gold);">${o.tong_tien.toLocaleString('vi-VN')}đ</td>
+                            <td style="padding: 15px 0; border-bottom: 1px solid #f9f9f9; text-align:center;">
+                                <span style="padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform:uppercase; ${badgeClass}">${o.trang_thai}</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            })
+            .catch(err => {
+                container.innerHTML = "<div style='text-align:center; padding: 20px; color:red;'>Lỗi tải dữ liệu.</div>";
+            });
+        }
+
+        // XUẤT CSV
+        function exportToCSV() {
+            let table = document.getElementById("customerTable");
+            let rows = table.querySelectorAll("tr");
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            rows.forEach(function(row) {
+                let cols = row.querySelectorAll("td, th");
+                let rowData = [];
+                cols.forEach(function(col, index) {
+                    if(index !== 6) { // Bỏ cột Thao tác
+                        let text = col.innerText.replace(/(\r\n|\n|\r)/gm, " ").trim();
+                        rowData.push('"' + text + '"'); 
+                    }
+                });
+                csvContent += rowData.join(",") + "\r\n";
+            });
+
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Danh_Sach_Khach_Hang.csv");
+            document.body.appendChild(link);
+            link.click();
+        }
+    </script>
+</body>
+</html>

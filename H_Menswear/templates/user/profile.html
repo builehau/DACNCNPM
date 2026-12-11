@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Của Tôi | H-Menswear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --gold: #B89B5E; --black: #111111; --white: #FFFFFF; --smoke: #FAFAFA; --gray: #777777; --border: #EAEAEA; --danger: #080808; --transition: all 0.3s ease; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--smoke); color: var(--black); }
+        a { text-decoration: none; color: inherit; }
+
+        header { background: var(--white); padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;}
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: bold; letter-spacing: 2px;}
+
+        /* BỐ CỤC CHÍNH */
+        .profile-wrapper { max-width: 1200px; margin: 60px auto; padding: 0 5%; display: grid; grid-template-columns: 280px 1fr; gap: 60px; align-items: start; }
+
+        /* MENU SIDEBAR SANG TRỌNG */
+        .sidebar { position: sticky; top: 100px; }
+        .user-greeting { margin-bottom: 40px; }
+        .user-greeting h3 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 5px;}
+        .user-greeting p { font-size: 13px; color: var(--gray); text-transform: uppercase; letter-spacing: 1px;}
+        
+        .menu-list { list-style: none; border-top: 1px solid var(--border); padding-top: 20px;}
+        .menu-list li { margin-bottom: 10px; }
+        .menu-list a { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; font-size: 13px; font-weight: 600; color: var(--gray); text-transform: uppercase; transition: var(--transition); cursor: pointer; border-left: 2px solid transparent;}
+        .menu-list a:hover { color: var(--black); }
+        .menu-list a.active { color: var(--black); border-left-color: var(--gold); background: rgba(184, 155, 94, 0.05);}
+        
+        .badge { background: var(--danger); color: white; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+
+        .btn-logout { display: block; width: 100%; text-align: center; margin-top: 40px; padding: 15px; border: 1px solid var(--border); color: var(--gray); font-weight: 700; font-size: 11px; text-transform: uppercase; transition: var(--transition); letter-spacing: 1px; }
+        .btn-logout:hover { border-color: var(--black); color: var(--black); }
+
+        /* CONTENT TABS */
+        .tab-content { display: none; animation: fadeIn 0.4s; background: var(--white); padding: 50px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); border: 1px solid var(--border); min-height: 600px;}
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { font-family: 'Playfair Display', serif; font-size: 26px; border-bottom: 2px solid var(--black); padding-bottom: 15px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;}
+
+        /* CSS GIỮ NGUYÊN CHO ĐƠN HÀNG, TÀI KHOẢN, YÊU THÍCH */
+        .orders-list { display: flex; flex-direction: column; gap: 30px; }
+        .order-card { border: 1px solid var(--border); border-radius: 4px; padding: 30px; transition: var(--transition); }
+        .order-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 15px; margin-bottom: 25px; font-size: 13px;}
+        .order-status { font-weight: 700; padding: 6px 15px; border-radius: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;}
+        .status-Chờ-thanh-toán, .status-Đã-thanh-toán { background: #F5F5F5; color: #080808; }
+        .status-Đã-hủy, .status-Yêu-cầu-hủy { background: #F5F5F5; color: #080808; }
+        .order-item-row { display: grid; grid-template-columns: 80px 1fr auto; gap: 25px; align-items: center; margin-bottom: 20px;}
+        .order-item-row img { width: 80px; height: 100px; object-fit: cover; background: var(--smoke); border-radius: 2px;}
+        .order-footer { display: flex; justify-content: space-between; align-items: flex-end; background: var(--smoke); padding: 20px; border-radius: 4px;}
+        .loyalty-card {display:flex;justify-content:space-between;align-items:center;gap:18px;background:linear-gradient(120deg,#080808,#272727);color:white;padding:22px 25px;border-radius:10px;margin:-16px 0 28px;overflow:hidden;position:relative}
+        .loyalty-card::after {content:'✦';position:absolute;right:34%;top:-44px;font-size:130px;color:#B89B5E22;pointer-events:none}
+        .loyalty-card small {display:block;color:#B89B5E;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;margin-bottom:6px}
+        .loyalty-card strong {font-family:'Playfair Display',serif;font-size:32px;color:#B89B5E}
+        .loyalty-card p {font-size:11px;color:#d6d6d6;line-height:1.6;max-width:420px;margin-top:4px}
+        
+        .account-form { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-group label { font-size: 11px; font-weight: 700; color: var(--gray); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input { padding: 16px; border: 1px solid var(--border); border-radius: 2px; font-size: 14px; font-family: 'Montserrat'; outline: none;}
+        .btn-action-small { background: transparent; border: none; color: var(--gray); font-size: 12px; font-weight: 700; text-transform: uppercase; cursor: pointer; text-decoration: underline;}
+        .btn-save { background: var(--black); color: white; border: none; padding: 18px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; cursor: pointer;}
+        .btn-cancel { background: var(--smoke); border: 1px solid var(--border); padding: 18px; font-weight: 700; font-size: 12px; cursor: pointer; text-transform: uppercase;}
+
+        .fav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .fav-card { position: relative; text-align: center; border: 1px solid transparent; padding-bottom: 15px;}
+        .fav-img { height: 260px; display: block; overflow: hidden; margin-bottom: 15px;}
+        .fav-img img { width: 100%; height: 100%; object-fit: cover; }
+        .btn-remove-fav { position: absolute; top: 10px; right: 10px; width: 35px; height: 35px; border-radius: 50%; background: var(--white); border: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+        /* CSS MỚI: KHO VOUCHER */
+        .voucher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .v-card { display: flex; border: 1px dashed var(--gold); border-radius: 8px; overflow: hidden; background: #fffdf5; box-shadow: 0 4px 10px rgba(184, 155, 94, 0.05);}
+        .v-left { background: var(--gold); color: white; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 120px; border-right: 2px dashed rgba(255,255,255,0.5);}
+        .v-right { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;}
+        .v-btn { padding: 8px 15px; border: none; background: var(--black); color: white; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.3s; width: max-content;}
+        .v-btn.saved { background: #ddd; color: #888; pointer-events: none; }
+
+        /* CSS MỚI: THÔNG BÁO */
+        .notif-list { display: flex; flex-direction: column; gap: 15px; }
+        .notif-item { padding: 20px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: 0.3s; position: relative;}
+        .notif-item.unread { background: #fdfbf7; border-color: #f1e2c3; }
+        .notif-item.unread::before { content: ''; position: absolute; top: 20px; left: 10px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+        .notif-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; padding-left: 10px;}
+        .notif-time { font-size: 11px; color: var(--gray); margin-bottom: 10px; padding-left: 10px;}
+        .notif-content { font-size: 13px; color: #555; padding-left: 10px; display: none; line-height: 1.5;}
+
+        .empty-state { text-align: center; padding: 100px 0; color: var(--gray); }
+        @media (max-width: 900px) {
+            .profile-wrapper { grid-template-columns: 1fr; gap: 24px; margin: 28px auto; }
+            .sidebar { position: static; }
+            .user-greeting { margin-bottom: 18px; }
+            .menu-list { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 0; }
+            .menu-list li { margin: 0; }
+            .menu-list a { padding: 10px; }
+            .btn-logout { margin-top: 14px; }
+            .tab-content { padding: 28px; min-height: 0; }
+            .section-title { margin-bottom: 24px; }
+        }
+        @media (max-width: 560px) {
+            header { padding: 14px 4%; }
+            .logo { font-size: 19px; }
+            .profile-wrapper { margin: 18px auto; padding: 0 4%; }
+            .tab-content { padding: 18px 14px; }
+            .section-title { font-size: 21px; }
+            .loyalty-card {align-items:flex-start;flex-direction:column;padding:18px;margin:-8px 0 22px}.loyalty-card strong{font-size:27px}
+            .order-card { padding: 15px; }
+            .order-header, .order-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .order-item-row { grid-template-columns: 54px minmax(0,1fr); gap: 12px; }
+            .order-item-row img { width: 54px; height: 68px; }
+            .order-item-row > div:last-child { grid-column: 2; }
+            .account-form { grid-template-columns: 1fr; gap: 18px; }
+            .form-group.full-width { grid-column: auto; }
+            #info-actions { grid-column: auto !important; }
+            .fav-grid, .voucher-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+            .fav-img { height: 170px; }
+            .v-left { width: 84px; padding: 12px 8px; }
+            .v-right { padding: 12px; min-width: 0; }
+            .notif-item { padding: 15px; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><a href="/home">H-MENSWEAR</a></div>
+        <div><a href="/products" style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Đến Cửa Hàng <i class="fa-solid fa-arrow-right" style="margin-left:5px"></i></a></div>
+    </header>
+
+    <main class="profile-wrapper">
+        <aside class="sidebar">
+            <div class="user-greeting">
+                <h3>{{ customer.ten_kh if customer else 'Khách Hàng' }}</h3>
+                <p>Thành viên thân thiết · {{ customer.diem_tich_luy|default(0) }} điểm</p>
+            </div>
+            
+            <ul class="menu-list">
+                <li><a onclick="switchTab('orders')" id="tab-link-orders" class="active">
+                    <span><i class="fa-solid fa-bag-shopping" style="margin-right: 10px;"></i> Đơn Hàng</span>
+                </a></li>
+                
+                <li><a onclick="switchTab('notifications')" id="tab-link-notifications">
+                    <span><i class="fa-regular fa-bell" style="margin-right: 10px;"></i> Thông Báo</span>
+                    {% if unread_count > 0 %}<span class="badge">{{ unread_count }}</span>{% endif %}
+                </a></li>
+                
+                <li><a onclick="switchTab('vouchers')" id="tab-link-vouchers">
+                    <span><i class="fa-solid fa-ticket" style="margin-right: 10px;"></i> Kho Voucher</span>
+                </a></li>
+                
+                <li><a onclick="switchTab('favorites')" id="tab-link-favorites">
+                    <span><i class="fa-regular fa-heart" style="margin-right: 10px;"></i> Yêu Thích</span>
+                </a></li>
+                
+                <li><a onclick="switchTab('account')" id="tab-link-account">
+                    <span><i class="fa-regular fa-user" style="margin-right: 10px;"></i> Tài Khoản</span>
+                </a></li>
+            </ul>
+
+            <a href="/logout" class="btn-logout">Đăng Xuất</a>
+        </aside>
+
+        <section class="content-area">
+            
+            <div id="tab-orders" class="tab-content active">
+                <div class="section-title">Lịch Sử Mua Hàng</div>
+                <div class="loyalty-card"><div><small>Điểm tích lũy của bạn</small><strong>{{ customer.diem_tich_luy|default(0) }} điểm</strong></div><p>Mỗi 10.000đ thanh toán thành công nhận 1 điểm. Mỗi đơn đã thanh toán trước đó cộng thêm 5 điểm cho đơn tiếp theo, tối đa 50 điểm thưởng lặp lại mỗi đơn. Đơn COD chỉ tích điểm sau khi giao và thu đủ tiền.</p></div>
+                {% if orders %}
+                    <div class="orders-list">
+                        {% for order in orders %}
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div><span class="order-id">Mã đơn: #{{ order.ma_hd }}</span><span class="order-date">{{ order.ngay_lap }}</span></div>
+                                <span class="order-status status-{{ order.trang_thai | replace(' ', '-') }}">{{ order.trang_thai }}</span><small style="display:block;color:#777;margin-top:6px;">Thanh toán: {{ order.payment_status or ('Đã thanh toán' if order.trang_thai == 'Đã thanh toán' else 'Chưa thanh toán') }}{% if order.payment_mode == 'simulation' %} · demo, không chuyển tiền thật{% endif %}</small>
+                            </div>
+                            <div class="order-items">
+                                {% for item in order['items'] %}
+                                <div class="order-item-row">
+                                    <a href="/product/{{ item.ma_sp }}"><img src="{{ item.hinh_anh }}"></a>
+                                    <div class="item-details">
+                                        <h4>{{ item.ten_sp }}</h4>
+                                        <p>Màu: <strong>{{ item.mau_sac if item.mau_sac else 'Mặc định' }}</strong> | Size: <strong>{{ item.size }}</strong> | SL: <strong>{{ item.so_luong }}</strong></p>
+                                    </div>
+                                    <div class="money" style="font-weight: 700; color: var(--gold);">{{ "{:,.0f}".format(item.net_total if item.net_total is defined else item.gia_ban * item.so_luong) }}đ</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="order-footer">
+                                <div>
+                                    <div style="font-size: 13px;">Tổng thanh toán: <strong class="money" style="font-size: 20px;">{{ "{:,.0f}".format(order.tong_tien) }}₫</strong>
+                                    {% if order.discount_amount|default(0) > 0 %}<div style="font-size:11px;color:#080808;margin-top:5px">Đã áp voucher · giảm {{ "{:,.0f}".format(order.discount_amount) }}₫</div>{% endif %}</div>
+                                    {% if order.deposit_amount|default(0) > 0 %}<div style="font-size:11px;color:#777;margin-top:6px">Cọc: {{ "{:,.0f}".format(order.deposit_paid_amount|default(0)) }} / {{ "{:,.0f}".format(order.deposit_amount) }}₫{% if order.trang_thai == 'Đã hủy' and order.deposit_paid_amount|default(0) > 0 %} · đang chờ cửa hàng đối soát hoàn tiền{% elif order.payment_status in ['Đã thanh toán','Đã thanh toán mô phỏng'] %} · đã thu đủ{% elif order.trang_thai != 'Đã hủy' %} · còn thu COD {{ "{:,.0f}".format(order.tong_tien - (order.deposit_paid_amount|default(0))) }}₫{% endif %}</div>{% endif %}
+                                </div>
+                                {% if order.trang_thai != 'Đã hủy' and order.phuong_thuc_tt == 'Chuyển khoản' and order.payment_status not in ['Đã thanh toán','Đã thanh toán mô phỏng'] and order.payment_attempt_exists %}
+                                    <a href="/payment/qr/{{ order.id }}" style="border:1px solid var(--gold);color:var(--gold);padding:10px 12px;font-size:12px;font-weight:700">MỞ QR MÔ PHỎNG</a>
+                                {% endif %}
+                                {% if order.trang_thai != 'Đã hủy' and order.phuong_thuc_tt == 'Chuyển khoản' and order.payment_status not in ['Đã thanh toán','Đã thanh toán mô phỏng'] and not order.payment_attempt_exists %}
+                                    <a href="/payment/simulation/retry/{{ order.id }}" style="border:1px solid var(--gold);color:var(--gold);padding:10px 12px;font-size:12px;font-weight:700">THANH TOÁN MÔ PHỎNG</a>
+                                {% endif %}
+                                {% if order.trang_thai != 'Đã hủy' and order.payment_mode != 'simulation' and order.payment_status not in ['Đã thanh toán','Đã cọc'] %}<small style="color:#B89B5E">Đơn cũ chưa hỗ trợ luồng demo hiện tại. Vui lòng liên hệ cửa hàng để đối soát.</small>{% endif %}
+                                {% if order.trang_thai != 'Đã hủy' and order.phuong_thuc_tt == 'COD' and (order.deposit_amount|default(0)) > (order.deposit_paid_amount|default(0)) and order.payment_attempt_exists %}
+                                    <a href="/payment/qr/{{ order.id }}" style="border:1px solid var(--gold);color:var(--gold);padding:10px 12px;font-size:12px;font-weight:700">MỞ QR CỌC DEMO 35.000đ</a>
+                                {% endif %}
+                                {% if order.shipping_eta_min %}<div style="font-size:11px;color:#777;margin-left:auto;">Dự kiến {{ order.shipping_eta_min }}–{{ order.shipping_eta_max }} ngày · {{ order.shipping_region }}</div>{% endif %}
+                                {% if order.trang_thai in ['Chờ thanh toán', 'Đã xác nhận', 'Đang xử lý'] and order.payment_status not in ['Đã thanh toán','Đã thanh toán mô phỏng'] %}
+                                    <button class="btn-cancel-order" onclick="cancelOrder({{ order.id }}, '{{ order.phuong_thuc_tt }}')" style="border: 1px solid red; color: red; padding: 10px; cursor: pointer; background: transparent;">Hủy Đơn</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-solid fa-box-open"></i>
+                        <p style="font-size: 18px;">Bạn chưa có đơn hàng nào.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div id="tab-notifications" class="tab-content">
+                <div class="section-title">Thông Báo Của Bạn</div>
+                {% if notifications %}
+                    <div class="notif-list">
+                        {% for n in notifications %}
+                        <div class="notif-item {% if n.is_read == 0 %}unread{% endif %}" onclick="toggleNotif(this, {{ n.id }}, {{ n.is_read }})">
+                            <div class="notif-title">{{ n.title }}</div>
+                            <div class="notif-time">{{ n.created_at }}</div>
+                            <div class="notif-content">{{ n.content }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state"><i class="fa-regular fa-bell"></i><p>Bạn chưa có thông báo nào.</p></div>
+                {% endif %}
+            </div>
+
+            <div id="tab-vouchers" class="tab-content">
+                <div class="section-title">Kho Voucher Của Bạn</div>
+                {% if vouchers %}
+                    <div class="voucher-grid">
+                        {% for v in vouchers %}
+                        <div class="v-card">
+                            <div class="v-left">
+                                <i class="fa-solid fa-ticket" style="font-size: 24px; margin-bottom: 5px;"></i>
+                                <div style="font-size: 18px; font-weight: 700; text-align: center;">
+                                    {% if v.loai_giam == 'Phần trăm' %}{{ v.gia_tri }}%{% else %}{{ "{:,.0f}".format(v.gia_tri//1000) }}K{% endif %}
+                                </div>
+                            </div>
+                            <div class="v-right">
+                                <div>
+                                    <div style="font-size: 14px; font-weight: 700; margin-bottom: 5px;">Mã: {{ v.ma_voucher }}</div>
+                                    <div style="font-size: 11px; color: #666; margin-bottom: 3px;">Đơn tối thiểu: {{ "{:,.0f}".format(v.don_toi_thieu) }}đ</div>
+                                    <div style="font-size: 11px; color: #080808;">HSD: {{ v.ngay_het_han if v.ngay_het_han else 'Không giới hạn' }}</div>
+                                </div>
+                                {% if v.is_saved %}
+                                    <button class="v-btn saved">Đã Lưu</button>
+                                {% else %}
+                                    <button class="v-btn" onclick="saveVoucher({{ v.id }}, this)">LƯU NGAY</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state"><i class="fa-solid fa-ticket-simple"></i><p>Hiện chưa có Voucher nào dành cho bạn.</p></div>
+                {% endif %}
+            </div>
+
+            <div id="tab-favorites" class="tab-content">
+                <div class="section-title">Sản Phẩm Yêu Thích</div>
+                {% if favorites %}
+                    <div class="fav-grid">
+                        {% for p in favorites %}
+                        <div class="fav-card">
+                            <button class="btn-remove-fav" onclick="removeFav({{ p.id }})"><i class="fa-solid fa-xmark"></i></button>
+                            <a href="/product/{{ p.id }}" class="fav-img"><img src="{{ p.hinh_anh }}" alt="{{ p.ten_sp }}"></a>
+                            <div class="fav-info">
+                                <h3 style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">{{ p.ten_sp }}</h3>
+                                <p class="money" style="color: var(--gold); font-weight: 600;">{{ "{:,.0f}".format(p.gia_ban) }}₫</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state"><i class="fa-regular fa-heart"></i><p>Danh sách yêu thích đang trống.</p></div>
+                {% endif %}
+            </div>
+
+            <div id="tab-account" class="tab-content">
+                <div class="section-title">
+                    <span>Hồ Sơ Cá Nhân</span>
+                    <button type="button" id="btn-edit-info" class="btn-action-small" onclick="enableEditInfo()"><i class="fa-regular fa-pen-to-square"></i> Cập nhật</button>
+                </div>
+                <form id="profileForm" class="account-form" onsubmit="updateProfile(event)" style="margin-bottom: 60px;">
+                    <div class="form-group"><label>Họ và Tên</label><input type="text" id="ten_kh" value="{{ customer.ten_kh }}" readonly style="border-color:transparent; font-weight:bold;"></div>
+                    <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" value="{{ customer.sdt }}" readonly style="border-color:transparent; font-weight:bold;"></div>
+                    <div class="form-group full-width"><label>Email</label><input type="email" id="email" value="{{ customer.email }}" readonly style="border-color:transparent; font-weight:bold;"></div>
+                    <div class="form-group full-width"><label>Địa chỉ</label><input type="text" id="dia_chi" value="{{ customer.dia_chi }}" readonly style="border-color:transparent; font-weight:bold;"></div>
+                    <div id="info-actions" style="display: none; grid-column: span 2; gap: 15px;">
+                        <button type="submit" class="btn-save" style="flex: 1;">Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="location.reload()" style="flex: 1;">Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.menu-list a').forEach(a => a.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.getElementById('tab-link-' + tabName).classList.add('active');
+        }
+
+        // JS CHO VOUCHER
+        function saveVoucher(voucherId, btnElement) {
+            fetch('/api/voucher/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ voucher_id: voucherId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    btnElement.innerText = 'ĐÃ LƯU';
+                    btnElement.classList.add('saved');
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+
+        // JS CHO THÔNG BÁO
+        function toggleNotif(element, notifId, isRead) {
+            const content = element.querySelector('.notif-content');
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+            } else {
+                content.style.display = 'block';
+                if (isRead === 0 && element.classList.contains('unread')) {
+                    fetch('/api/notification/read', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ notif_id: notifId })
+                    }).then(() => {
+                        element.classList.remove('unread');
+                    });
+                }
+            }
+        }
+
+        // CÁC HÀM CŨ GIỮ NGUYÊN
+        function removeFav(productId) {
+            if(!confirm("Xóa sản phẩm này khỏi danh sách?")) return;
+            fetch('/api/favorite/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product_id: productId, action: 'remove' }) })
+            .then(res => res.json()).then(data => { if(data.status === 'success') location.reload(); });
+        }
+        function cancelOrder(orderId, method) {
+            if(!confirm("Xác nhận hủy đơn hàng này?")) return;
+            fetch('/api/order/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_id: orderId }) })
+            .then(res => res.json()).then(data => { alert(data.message); if(data.status === 'success') location.reload(); });
+        }
+        function enableEditInfo() {
+            document.querySelectorAll('#profileForm input').forEach(input => { input.removeAttribute('readonly'); input.style.borderColor = '#ddd'; input.style.fontWeight = 'normal'; });
+            document.getElementById('btn-edit-info').style.display = 'none';
+            document.getElementById('info-actions').style.display = 'flex';
+        }
+        function updateProfile(e) {
+            e.preventDefault();
+            const data = { ten_kh: document.getElementById('ten_kh').value, sdt: document.getElementById('sdt').value, email: document.getElementById('email').value, dia_chi: document.getElementById('dia_chi').value };
+            fetch('/api/profile/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+            .then(res => res.json()).then(res => { alert(res.message); if(res.status === 'success') location.reload(); });
+        }
+    </script>
+{% include 'user/chat_widget.html' %}
+</body>
+</html>

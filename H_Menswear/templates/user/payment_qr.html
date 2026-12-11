@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán mô phỏng | H-Menswear</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-system.css') }}">
+  <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#fff;color:#080808;font:16px/1.5 "EB Garamond",Georgia,serif}
+    header{background:#fff;border-bottom:1px solid #e8e8e8;padding:14px clamp(16px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}
+    header a{color:inherit;text-decoration:none}.brand{font-family:"Black Ops One",serif;font-size:15px;letter-spacing:.18em}.back{font-family:"Courier New",monospace;font-size:12px}
+    main{width:min(1080px,100%);margin:34px auto;padding:0 18px 48px}.title{text-align:center;margin-bottom:22px}.title h1{font-family:"Black Ops One",serif;font-weight:400;font-size:clamp(24px,4vw,36px);margin:0 0 5px}.title p{color:#666;margin:0}
+    .demo-banner{max-width:900px;margin:0 auto 20px;padding:13px 16px;border:1px solid #B89B5E33;border-left:4px solid #B89B5E;background:#F5F5F5;color:#080808;border-radius:10px;font-size:14px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr);gap:18px;align-items:start}.card{background:#fff;border:1px solid #e8e8e8;border-radius:18px;padding:22px;box-shadow:0 12px 36px #0808080b}
+    .card h2{font-size:18px;margin:0 0 12px}.qr-wrap{text-align:center}.qr-wrap img{display:block;width:min(100%,300px);aspect-ratio:1;object-fit:contain;margin:12px auto;border:1px solid #e8e8e8;border-radius:12px;background:white}.amount{font:700 28px "Courier New",monospace;color:#B89B5E;margin:8px 0}.caption{color:#6b6b6b;font-size:14px;margin:6px 0}.sim-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;color:#B89B5E;background:#B89B5E10;font:700 11px "Courier New",monospace;letter-spacing:.04em}
+    .status{margin-top:15px;padding:13px;border-radius:10px;background:#f5f5f5;color:#333;font-weight:600}.status.paid{background:#F5F5F5;color:#080808}.steps{margin:14px 0 0;padding-left:20px;color:#5d5d5d;font-size:14px;text-align:left}.note{background:#f6f6f6;border-radius:10px;padding:13px;margin-top:15px;font-size:14px;text-align:left}.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #eee;font-size:14px}.row:last-of-type{border:0}.row span{color:#777}.row strong{text-align:right;word-break:break-word}.total{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding-top:14px;margin-top:4px;border-top:1px solid #ddd}.items{margin-top:10px;border-top:1px solid #eee}.item{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-size:13px}.item img{width:48px;height:60px;border-radius:6px;object-fit:cover;background:#f5f5f5}.item small{display:block;color:#777}.cta{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;background:#080808;color:#fff;text-decoration:none;border:0;border-radius:9px;padding:12px 16px;font:700 12px "Courier New",monospace;cursor:pointer}.cta:hover{background:#B89B5E}.cta:disabled{opacity:.6;cursor:wait}.receipt{display:none;text-align:left;margin-top:16px;border:1px dashed #9aa;border-radius:12px;padding:15px;background:#fcfcfc}.receipt.visible{display:block}.receipt h3{font-size:17px;margin:0 0 8px}.receipt .row{padding:7px 0}.receipt-note{font-size:12px;color:#666;margin:10px 0 0}.print-button{background:#fff;color:#080808;border:1px solid #bbb;margin-left:5px}
+    @media(max-width:760px){main{margin:22px auto}.layout{grid-template-columns:1fr}.card{padding:18px}.qr-wrap img{width:min(78vw,290px)}.title p{font-size:14px}header{padding:12px 16px}}
+    @media print{header,.title,.demo-banner,.qr-wrap,.no-print,.site-preferences{display:none!important}body,main{background:#fff!important}main{width:100%;margin:0;padding:0}.layout{display:block}.layout>.card:first-child{display:none!important}.card{box-shadow:none;border:0;padding:0}.receipt{display:block!important;border:1px solid #888}.receipt-note{color:#333}}
+  </style>
+</head>
+<body class="payment-qr">
+  <header><a class="brand" href="/home">H-MENSWEAR</a><a class="back" href="/profile"><i class="fa-solid fa-arrow-left"></i> HỒ SƠ ĐƠN HÀNG</a></header>
+  <main>
+    <div class="title"><h1>{% if purpose == 'deposit' %}XÁC NHẬN CỌC COD{% else %}THANH TOÁN ĐƠN HÀNG{% endif %}</h1>
+      <p>Đơn <strong>{{ invoice.ma_hd }}</strong> · Tổng đơn <strong>{{ "{:,.0f}".format(invoice.tong_tien) }}₫</strong></p></div>
+    <div class="demo-banner"><strong><i class="fa-solid fa-circle-info"></i> Chế độ mô phỏng:</strong> QR này chỉ chứa mã demo, không liên kết ngân hàng và không chuyển tiền thật. Bấm xác nhận bên dưới để mô phỏng quy trình và tạo biên nhận demo.</div>
+    <div class="layout">
+      <section class="card qr-wrap">
+        <span class="sim-tag"><i class="fa-solid fa-flask"></i> THANH TOÁN MÔ PHỎNG</span>
+        <h2 style="margin-top:13px">Mã QR demo của đơn hàng</h2>
+        <img src="{{ qr_url }}" alt="QR demo cho đơn {{ invoice.ma_hd }}" loading="eager" onerror="this.hidden=true;document.getElementById('qrFallback').hidden=false">
+        <div class="note" id="qrFallback" hidden>Ảnh QR demo hiện không tải được. Mã tham chiếu: <strong>{{ qr_payload }}</strong>. Bạn vẫn có thể xác nhận quy trình mô phỏng bên dưới.</div>
+        <div class="amount">{{ "{:,.0f}".format(amount) }}₫</div>
+        <p class="caption">Mã đơn: <strong>{{ attempt.gateway_ref }}</strong></p>
+        <div class="status {% if is_confirmed %}paid{% endif %}" id="paymentStatus" role="status" aria-live="polite">
+          {% if is_confirmed %}Đã xác nhận mô phỏng. Không có tiền thật được chuyển.{% else %}Đơn đang chờ bạn xác nhận mô phỏng.{% endif %}
+        </div>
+        {% if purpose == 'deposit' %}
+        <div class="note"><strong>Cọc COD:</strong> {{ "{:,.0f}".format(amount) }}₫ được trừ vào tổng đơn. Phần còn lại <strong id="remainingAmount">{{ "{:,.0f}".format(remaining) }}₫</strong> là số tiền mô phỏng thu khi giao.</div>
+        {% endif %}
+        <ol class="steps"><li>Kiểm tra đúng đơn và số tiền.</li><li>Nhấn xác nhận mô phỏng để hoàn tất bước thanh toán demo.</li><li>Biên nhận sẽ hiện ngay sau khi xác nhận.</li></ol>
+        <button class="cta no-print" id="confirmPayment" type="button" {% if is_confirmed %}hidden{% endif %} onclick="confirmPayment()"><i class="fa-solid fa-check"></i>&nbsp; XÁC NHẬN THANH TOÁN MÔ PHỎNG</button>
+      </section>
+      <section class="card">
+        <h2><i class="fa-solid fa-receipt" style="color:#B89B5E"></i> Chi tiết đơn &amp; biên nhận</h2>
+        <div class="row"><span>Mã hóa đơn</span><strong>{{ invoice.ma_hd }}</strong></div>
+        <div class="row"><span>Người nhận</span><strong>{{ invoice.shipping_name }}</strong></div>
+        <div class="row"><span>Số điện thoại</span><strong>{{ invoice.shipping_phone }}</strong></div>
+        <div class="row"><span>Địa chỉ giao hàng</span><strong>{{ invoice.shipping_address }}, {{ invoice.shipping_region }}</strong></div>
+        <div class="row"><span>Dự kiến giao</span><strong>{{ invoice.shipping_eta_min }}–{{ invoice.shipping_eta_max }} ngày</strong></div>
+        <div class="items">
+          {% for item in invoice_items %}
+          <div class="item"><img src="{{ item.hinh_anh }}" alt="{{ item.ten_sp }}"><div><strong>{{ item.ten_sp }}</strong><small>Size {{ item.size }} · SL {{ item.so_luong }}</small></div><strong>{{ "{:,.0f}".format(item.net_total if item.net_total is defined else item.gia_ban * item.so_luong) }}₫</strong></div>
+          {% endfor %}
+        </div>
+        <div class="row"><span>Tạm tính</span><strong>{{ "{:,.0f}".format(invoice.subtotal if invoice.subtotal is defined else invoice.tong_tien) }}₫</strong></div>
+        {% if invoice.discount_amount|default(0) > 0 %}<div class="row"><span>Giảm giá</span><strong>−{{ "{:,.0f}".format(invoice.discount_amount) }}₫</strong></div>{% endif %}
+        <div class="total"><span>TỔNG ĐƠN</span><span>{{ "{:,.0f}".format(invoice.tong_tien) }}₫</span></div>
+        {% if purpose == 'deposit' %}<p class="caption">Đã cọc demo: {{ "{:,.0f}".format(amount if is_confirmed else 0) }}₫ · Còn thu COD demo: {{ "{:,.0f}".format(remaining if is_confirmed else invoice.tong_tien) }}₫</p>{% else %}<p class="caption">Thanh toán demo: {{ "{:,.0f}".format(amount if is_confirmed else 0) }}₫</p>{% endif %}
+        <div class="receipt {% if is_confirmed %}visible{% endif %}" id="receipt">
+          <h3><i class="fa-solid fa-circle-check" style="color:#080808"></i> BIÊN NHẬN THANH TOÁN MÔ PHỎNG</h3>
+          <div class="row"><span>Mã biên nhận</span><strong id="receiptCode">SIM-{{ attempt.gateway_ref }}</strong></div>
+          <div class="row"><span>Đơn hàng</span><strong>{{ invoice.ma_hd }}</strong></div>
+          <div class="row"><span>Trạng thái</span><strong id="receiptStatus">Đã xác nhận demo</strong></div>
+          <div class="row"><span>Số tiền demo</span><strong>{{ "{:,.0f}".format(amount) }}₫</strong></div>
+          <div class="row"><span>Ngày giờ xác nhận</span><strong id="receiptTime">{% if confirmed_at %}{{ confirmed_at }} (giờ Việt Nam){% else %}—{% endif %}</strong></div>
+          <p class="receipt-note">Biên nhận này chứng minh thao tác trong môi trường mô phỏng. Thời gian hiển thị theo giờ Việt Nam (UTC+7). Đây không phải chứng từ ngân hàng và không xác nhận đã nhận tiền thật.</p>
+          <button class="cta no-print print-button" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i>&nbsp; IN BIÊN NHẬN</button>
+        </div>
+        <a class="cta no-print" href="/profile"><i class="fa-solid fa-box"></i>&nbsp; THEO DÕI ĐƠN HÀNG</a>
+      </section>
+    </div>
+  </main>
+  <script>
+    const invoiceId = {{ invoice.id|tojson }};
+    const isDeposit = {{ (purpose == 'deposit')|tojson }};
+    const isConfirmed = {{ is_confirmed|tojson }};
+    async function confirmPayment() {
+      const button = document.getElementById('confirmPayment');
+      const status = document.getElementById('paymentStatus');
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>&nbsp; ĐANG XÁC NHẬN...';
+      try {
+        const response = await fetch(`/api/payment/simulate/${invoiceId}`, {method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin'});
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Không thể xác nhận mô phỏng.');
+        status.classList.add('paid');
+        status.textContent = isDeposit ? 'Đã xác nhận cọc demo. Không có tiền thật được chuyển.' : 'Đã xác nhận thanh toán demo. Không có tiền thật được chuyển.';
+        button.hidden = true;
+        document.getElementById('receipt').classList.add('visible');
+        document.getElementById('receiptCode').textContent = 'SIM-' + {{ attempt.gateway_ref|tojson }};
+        const confirmedDate = result.confirmed_at ? new Date(result.confirmed_at.replace(' ', 'T') + 'Z') : new Date();
+        document.getElementById('receiptTime').textContent = confirmedDate.toLocaleString('vi-VN', {timeZone:'Asia/Ho_Chi_Minh'}) + ' (giờ Việt Nam)';
+        document.getElementById('receiptStatus').textContent = isDeposit ? 'Đã xác nhận cọc demo' : 'Đã thanh toán demo';
+        if (isDeposit) {
+          const remain = Math.max(0, Number({{ invoice.tong_tien|tojson }}) - Number(result.amount));
+          document.getElementById('remainingAmount').textContent = remain.toLocaleString('vi-VN') + '₫';
+        }
+      } catch (error) {
+        status.textContent = error.message;
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-rotate-right"></i>&nbsp; THỬ XÁC NHẬN LẠI';
+      }
+    }
+    if (isConfirmed) document.getElementById('receiptTime').textContent = {{ (confirmed_at ~ ' (giờ Việt Nam)')|tojson }};
+  </script>
+</body>
+</html>

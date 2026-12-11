@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng | H-Menswear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #B89B5E; --black: #111111; --white: #FFFFFF;
+            --smoke: #F9F9F9; --gray: #777777; --border: #EAEAEA;
+            --danger: #080808; --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--smoke); color: var(--black); }
+        a { text-decoration: none; color: inherit; }
+
+        header { background: var(--white); padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;}
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: bold; letter-spacing: 2px;}
+        .continue-shopping { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); }
+        .continue-shopping:hover { color: var(--gold); }
+
+        .cart-wrapper { max-width: 1200px; margin: 60px auto; padding: 0 5%; display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: start; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin-bottom: 30px; letter-spacing: 1px; border-bottom: 2px solid var(--black); padding-bottom: 15px;}
+
+        .cart-list { background: transparent; }
+        .cart-item { display: grid; grid-template-columns: 120px 1fr auto; gap: 30px; padding: 30px 0; border-bottom: 1px solid var(--border); align-items: stretch; }
+        .item-img { width: 120px; height: 160px; object-fit: cover; background: var(--border); border-radius: 2px; }
+        
+        .item-info { display: flex; flex-direction: column; justify-content: space-between; padding: 5px 0;}
+        .item-info-top h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .item-info-top p { font-size: 13px; color: var(--gray); margin-bottom: 6px; }
+        .item-info-top p strong { color: var(--black); font-weight: 600; }
+        
+        .btn-remove { background: transparent; border: none; color: var(--gray); font-size: 12px; text-decoration: underline; cursor: pointer; transition: 0.3s; padding: 0; text-align: left; margin-top: 10px;}
+        .btn-remove:hover { color: var(--danger); }
+
+        .item-actions { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 5px 0;}
+        .price { font-weight: 700; font-size: 16px; color: var(--gold); }
+        
+        .qty-control { display: flex; align-items: center; border: 1px solid var(--border); height: 40px; width: 110px; border-radius: 2px; background: var(--white); }
+        .qty-btn { flex: 1; border: none; background: transparent; cursor: pointer; font-size: 16px; color: var(--black); transition: 0.3s; }
+        .qty-btn:hover { background: var(--smoke); }
+        .qty-btn:disabled { color: #ccc; cursor: not-allowed; }
+        .qty-input { width: 40px; text-align: center; border: none; font-weight: 600; font-size: 14px; background: transparent; outline: none; font-family: 'Montserrat'; }
+
+        .cart-summary { background: var(--white); padding: 40px; border: 1px solid var(--border); border-radius: 4px; position: sticky; top: 100px; box-shadow: 0 5px 20px rgba(0,0,0,0.02); }
+        .summary-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 15px; text-transform: uppercase; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: var(--gray); }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--black); font-size: 18px; font-weight: 700; color: var(--black); }
+
+        .btn-checkout { display: block; width: 100%; text-align: center; background: var(--black); color: var(--white); padding: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-top: 30px; border: none; cursor: pointer; transition: var(--transition); border-radius: 2px;}
+        .btn-checkout:hover { background: var(--gold); }
+        .btn-checkout:disabled { background: #999; cursor: not-allowed; }
+
+        .cart-empty { text-align: center; padding: 100px 0; grid-column: span 2; background: var(--white); border: 1px solid var(--border); border-radius: 4px; }
+        .cart-empty i { font-size: 50px; color: var(--border); margin-bottom: 20px; }
+        .cart-empty h2 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 15px; }
+        .btn-gold-outline { display: inline-block; border: 1px solid var(--black); color: var(--black); padding: 15px 35px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; transition: 0.3s; margin-top: 20px; }
+        .btn-gold-outline:hover { background: var(--black); color: var(--white); }
+
+        @media (max-width: 900px) { .cart-wrapper { grid-template-columns: 1fr; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for("static", filename="css/brand-system.css") }}">
+    <script defer src="{{ url_for('static', filename='js/site-preferences.js') }}"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><a href="/home">H-MENSWEAR</a></div>
+        <a href="/products" class="continue-shopping">Tiếp Tục Mua Sắm <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></a>
+    </header>
+
+    <main class="cart-wrapper">
+        {% if not items %}
+        <div class="cart-empty">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <h2>Giỏ hàng của bạn đang trống</h2>
+            <p style="color: var(--gray); font-size: 14px;">Hãy khám phá các bộ sưu tập mới nhất để thêm sản phẩm vào giỏ hàng.</p>
+            <a href="/products" class="btn-gold-outline">Mua Sắm Ngay</a>
+        </div>
+        {% else %}
+        
+        <div>
+            <h1 class="page-title">GIỎ HÀNG ({{ total_qty }})</h1>
+
+            <div class="cart-list">
+                {% set ns = namespace(can_checkout=true) %}
+                
+                {% for item in items %}
+                <div class="cart-item">
+                    <a href="/product/{{ item.product_id }}">
+                        <img src="{{ item.hinh_anh }}" class="item-img" alt="{{ item.ten_sp }}">
+                    </a>
+                    
+                    <div class="item-info">
+                        <div class="item-info-top">
+                            <a href="/product/{{ item.product_id }}"><h3>{{ item.ten_sp }}</h3></a>
+                            <p>Màu sắc: <strong>{{ item.mau_sac if item.mau_sac else 'Mặc định' }}</strong></p>
+                            <p>Kích thước: <strong>{{ item.size }}</strong></p>
+                            
+                            {% if item.trang_thai is defined and item.trang_thai != 'Đang bán' %}
+                                {% set ns.can_checkout = false %}
+                                <div style="color: #080808; font-weight: 700; font-size: 12px; margin-top: 8px; background: #F5F5F5; padding: 5px 10px; border-radius: 4px; display: inline-block;">
+                                    <i class="fa-solid fa-ban"></i> Sản phẩm đã ngừng kinh doanh
+                                </div>
+                            {% elif item.ton_kho is defined %}
+                                {% if item.ton_kho <= 0 %}
+                                    {% set ns.can_checkout = false %}
+                                    <div style="color: #080808; font-weight: 700; font-size: 12px; margin-top: 8px; background: #F5F5F5; padding: 5px 10px; border-radius: 4px; display: inline-block;">
+                                        <i class="fa-solid fa-box-open"></i> Size bạn chọn đã hết hàng
+                                    </div>
+                                {% elif item.so_luong > item.ton_kho %}
+                                    {% set ns.can_checkout = false %}
+                                    <div style="color: #080808; font-weight: 700; font-size: 12px; margin-top: 8px; background: #F5F5F5; padding: 5px 10px; border-radius: 4px; display: inline-block;">
+                                        <i class="fa-solid fa-circle-exclamation"></i> Kho chỉ còn {{ item.ton_kho }} SP. Vui lòng giảm bớt.
+                                    </div>
+                                {% elif item.ton_kho < 10 %}
+                                    <div style="color: #B89B5E; font-weight: 600; font-size: 12px; margin-top: 8px;">
+                                        <i class="fa-solid fa-fire"></i> Size {{ item.size }} chỉ còn {{ item.ton_kho }} SP!
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <button class="btn-remove" onclick="removeItem({{ item.detail_id }})">Xóa sản phẩm</button>
+                    </div>
+
+                    <div class="item-actions">
+                        <p class="price">{{ "{:,.0f}".format(item.gia_ban * item.so_luong) }}₫</p>
+                        
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty({{ item.detail_id }}, -1, {{ item.ton_kho | default(0) }})" 
+                                {% if item.trang_thai is defined and item.trang_thai != 'Đang bán' %}disabled{% endif %}>-</button>
+                            
+                            <input type="text" class="qty-input" id="qty-{{ item.detail_id }}" value="{{ item.so_luong }}" readonly>
+                            
+                            <button class="qty-btn" onclick="updateQty({{ item.detail_id }}, 1, {{ item.ton_kho | default(0) }})" 
+                                {% if item.trang_thai is defined and item.trang_thai != 'Đang bán' %}disabled{% endif %}>+</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="cart-summary">
+                <h3 class="summary-title">Tóm tắt đơn hàng</h3>
+                <div class="summary-row">
+                    <span>Tổng số lượng</span>
+                    <span>{{ total_qty }} sản phẩm</span>
+                </div>
+                <div class="summary-row">
+                    <span>Phí giao hàng</span>
+                    <span>Miễn phí</span>
+                </div>
+                <div class="summary-total">
+                    <span>Tổng tiền</span>
+                    <span>{{ "{:,.0f}".format(tong_tien) }}₫</span>
+                </div>
+
+                <button class="btn-checkout" 
+                    {% if not ns.can_checkout %}disabled title="Vui lòng sửa các lỗi trong giỏ hàng để tiếp tục"{% endif %}
+                    onclick="window.location.href='/checkout'">Tiến Hành Thanh Toán</button>
+                
+                {% if not ns.can_checkout %}
+                    <p style="color: #080808; font-size: 12px; font-weight: 600; text-align: center; margin-top: 10px;">
+                        * Vui lòng xóa các sản phẩm hết hàng hoặc giảm số lượng về mức cho phép để thanh toán.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        // JS ĐÃ ĐƯỢC SỬA LẠI ĐỂ CHẶN KHÁCH BẤM VƯỢT QUÁ KHO
+        function updateQty(detailId, change, maxStock) {
+            let input = document.getElementById('qty-' + detailId);
+            let currentQty = parseInt(input.value);
+            let newQty = currentQty + change;
+            
+            if (newQty < 1) return;
+
+            // KIỂM TRA TỒN KHO: Nếu số lượng mới LỚN HƠN tồn kho thì chặn ngay và hiện thông báo
+            if (change > 0 && newQty > maxStock) {
+                alert('Rất tiếc, kho chỉ còn tối đa ' + maxStock + ' sản phẩm cho size này!');
+                return;
+            }
+
+            input.value = newQty;
+
+            fetch('/api/cart/update', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ detail_id: detailId, qty: newQty })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Lỗi cập nhật số lượng');
+                    input.value = currentQty;
+                }
+            });
+        }
+
+        function removeItem(detailId) {
+            if(!confirm("Bạn muốn xóa sản phẩm này khỏi giỏ hàng?")) return;
+            
+            fetch('/api/cart/remove', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ detail_id: detailId })
+            }).then(res => res.json()).then(data => {
+                if(data.status === 'success') location.reload();
+            });
+        }
+    </script>
+{% include 'user/chat_widget.html' %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+<nav class="nav-list" aria-label="Điều hướng quản trị">
+    {% for page in admin_visible_pages %}
+    <a href="{{ page.href }}" class="nav-item {% if request.path == page.href or (page.key == 'orders' and request.path.startswith('/admin/order/')) %}active{% endif %}" title="{{ page.label }}" aria-label="{{ page.label }}">
+        <i class="fa-solid {{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}</span>
+    </a>
+    {% endfor %}
+    {% include 'admin/_temporary_nav.html' %}
+</nav>
